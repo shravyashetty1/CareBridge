@@ -1,0 +1,5 @@
+.env*
+!.env.example
+node_modules/
+scripts/seed/out/
+.DS_Store
