@@ -3,3 +3,4 @@
 node_modules/
 scripts/seed/out/
 .DS_Store
+supabase/.temp/
