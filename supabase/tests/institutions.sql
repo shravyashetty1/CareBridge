@@ -27,7 +27,7 @@ set local role authenticated;
 do $$
 declare v uuid; s text;
 begin
-  v := public.register_institution('Test Home A', 'orphanage', '1 Fake Street, Faketown', 12.9716, 77.5946, '+911234567890');
+  v := public.register_institution('Test Home A', 'orphanage', '1 Fake Street, Faketown', 12.9716, 77.5946, '+911234567890', 'Mrs. Test Caretaker');
   perform set_config('test.inst_a', v::text, true);
   select status::text into s from public.institutions where id = v;
   if s = 'pending'
@@ -41,7 +41,7 @@ end $$;
 -- TEST 2: registering a second institution with the same account is refused
 do $$
 begin
-  perform public.register_institution('Second Home', 'orphanage', '2 Fake Street', 12.9, 77.5, '+911234567891');
+  perform public.register_institution('Second Home', 'orphanage', '2 Fake Street', 12.9, 77.5, '+911234567891', 'Mr. Second Contact');
   raise exception 'TEST 2 FAILED: second institution was created';
 exception when unique_violation then
   raise notice 'TEST 2 PASSED: second registration blocked (%)', sqlerrm;
@@ -108,7 +108,7 @@ set local role authenticated;
 do $$
 declare v uuid;
 begin
-  v := public.register_institution('Test Home B', 'old_age_home', '9 Fake Road, Faketown', 12.98, 77.60, '+912222222222');
+  v := public.register_institution('Test Home B', 'old_age_home', '9 Fake Road, Faketown', 12.98, 77.60, '+912222222222', 'Mr. Test Manager');
   perform set_config('test.inst_b', v::text, true);
 end $$;
 
