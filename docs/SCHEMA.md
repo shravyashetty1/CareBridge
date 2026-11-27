@@ -1,6 +1,6 @@
 # CareBridge database schema
 
-Covers migrations 001–005. Source of truth: `supabase/migrations/`. Rebuild locally with `npx supabase db reset`.
+Covers migrations 001–006. Source of truth: `supabase/migrations/`. Rebuild locally with `npx supabase db reset`.
 Every table has Row Level Security (RLS) on. "Signed in" means a logged-in user (`authenticated`); anonymous visitors can read nothing below.
 
 ## Roles
@@ -121,6 +121,65 @@ const { data: checklist } = await supabase
   .order('sort_order')
 ```
 
+### `categories` (006)
+What can be posted. The Post screen loads this list, filtered by the home's type.
+
+| `slug` | Name | Parent | Perishable | For |
+| --- | --- | --- | --- | --- |
+| `food` | Food | – | Yes | Both |
+| `rice_grains` | Rice and grains | food | Yes | Both |
+| `cooked_food` | Cooked food | food | Yes | Both |
+| `fruit_veg` | Fruit and vegetables | food | Yes | Both |
+| `dairy` | Dairy | food | Yes | Both |
+| `clothes` | Clothes | – | No | Both |
+| `toys_books` | Toys and books | – | No | Orphanage |
+| `school_supplies` | School supplies | – | No | Orphanage |
+| `medical_supplies` | Medical supplies | – | Yes | Both |
+| `hygiene` | Hygiene | – | No | Both |
+| `mobility_aids` | Mobility aids | – | No | Old-age home |
+
+- **Read:** any signed-in user. **Write:** nobody from the app.
+
+```js
+const { data: categories } = await supabase
+  .from('categories')
+  .select('slug, name, parent_slug, perishable, applies_to')
+  .in('applies_to', ['both', institutionType])
+  .order('sort_order')
+```
+
+### `posts` (006)
+A need ("we need") or a surplus ("we have extra") from one home.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `id` | uuid | Post id |
+| `institution_id` | uuid | The home that posted it |
+| `kind` | `need` / `surplus` | Which board it's on |
+| `category` | text | A `categories.slug` allowed for this home's type |
+| `item` | text, 2–120 chars | What it is, e.g. "Rice" |
+| `quantity` | number > 0 | How much |
+| `unit` | `kg` / `litres` / `pieces` / `packets` / `pairs` / `sets` / `boxes` | Unit for the quantity |
+| `urgency` | `low` / `medium` / `urgent` | Default `medium` |
+| `expires_at` | timestamptz | **Required and in the future for perishable surplus.** Optional "needed by" date for needs |
+| `status` | see below | Starts `draft` |
+| `location` | geography | Copied from the home automatically. **Not readable by app users** |
+| `created_at` | timestamptz | When posted |
+
+| Status | Meaning | Who sets it |
+| --- | --- | --- |
+| `draft` | Saved, not visible to others | Owner |
+| `open` | Live. Only possible once the home is verified | Owner |
+| `matched` | Taken by a pledge | System (pledge function, later) |
+| `closed` | Owner took it down | Owner |
+| `expired` | Past its expiry | System (later) |
+
+- **Read:** the owner sees all its posts; other signed-in users see `open`, unexpired posts of verified homes; admins see everything.
+- **Insert:** the owner, for its own home only. A pending home can only save drafts.
+- **Update:** the owner can change `item`, `quantity`, `unit`, `urgency`, `expires_at`, `status`. Not the category, kind or home.
+- **Delete:** nobody. Close the post instead.
+- **Important for the frontend:** never use `.select('*')` on posts. The `location` column is hidden, so `*` is refused. List the columns, e.g. `.select('id, kind, category, item, quantity, unit, urgency, expires_at, status, created_at')`.
+
 ### `audit_log` (003)
 Append-only history of institution status changes. Rows are written only by a database trigger.
 
@@ -153,6 +212,24 @@ const { data: institutionId, error } = await supabase.rpc('register_institution'
   p_contact_person: 'Mrs. Lakshmi R',
 })
 ```
+
+### `nearby_posts(p_lat, p_lng, p_radius_km, p_kind, p_category)` → list of posts
+Open posts of verified homes within the radius, nearest first. Returns `post_id`, `institution_id`, `institution_name`, `institution_type`, `kind`, `category`, `item`, `quantity`, `unit`, `urgency`, `expires_at`, `distance_km` (rounded to 0.1 km), `created_at`. No phone numbers, addresses or exact locations.
+
+- `p_radius_km`: 0–100, default 10.
+- `p_kind`: `'need'`, `'surplus'`, or `null` for both.
+- `p_category`: a slug, or `null` for all. A parent includes its children (`'food'` also returns rice, dairy and so on).
+
+```js
+const { data: posts } = await supabase.rpc('nearby_posts', {
+  p_lat: 12.9716, p_lng: 77.5946, p_radius_km: 10,
+  p_kind: 'need',      // or 'surplus' or null
+  p_category: null,
+})
+```
+
+### `my_institution_id()` → uuid
+The signed-in user's institution id, or null for a donor. Handy when creating a post.
 
 ### `is_admin()` → boolean
 True if the caller is an admin. Useful for showing the admin screen. Real security still comes from RLS.
