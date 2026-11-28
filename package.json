@@ -20,5 +20,8 @@
   "bugs": {
     "url": "https://github.com/shravyashetty1/CareBridge/issues"
   },
-  "homepage": "https://github.com/shravyashetty1/CareBridge#readme"
+  "homepage": "https://github.com/shravyashetty1/CareBridge#readme",
+  "devDependencies": {
+    "supabase": "^3.4.0"
+  }
 }
