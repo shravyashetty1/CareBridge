@@ -1,4 +1,5 @@
 {
+  "notes": "Dates are UTC (Z). expires_at null = non-perishable. expected_score null = pair filtered out.",
   "params": {
     "w_c": 0.4,
     "w_d": 0.2,
@@ -12,62 +13,328 @@
   "tolerance": 1e-06,
   "cases": [
     {
-      "name": "perishable_urgent_exact_10km",
-      "now": "2026-11-06T12:00:00",
+      "name": "same_subcategory",
+      "covers": [
+        "same_subcategory"
+      ],
+      "now": "2026-11-06T12:00:00Z",
       "need": {
         "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-08T12:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": 82.28571429
+    },
+    {
+      "name": "same_parent_only",
+      "covers": [
+        "same_parent"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "dairy",
+        "quantity": 10,
+        "expires_at": "2026-11-08T12:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": 62.28571429
+    },
+    {
+      "name": "near_pair",
+      "covers": [
+        "near"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-08T12:00:00Z"
+      },
+      "distance_km": 2,
+      "expected_score": 84.68571429
+    },
+    {
+      "name": "far_pair",
+      "covers": [
+        "far"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-08T12:00:00Z"
+      },
+      "distance_km": 20,
+      "expected_score": 70.28571429
+    },
+    {
+      "name": "urgency_low",
+      "covers": [
+        "urgency_low"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "low"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-08T12:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": 76.28571429
+    },
+    {
+      "name": "urgency_medium",
+      "covers": [
+        "urgency_medium"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-08T12:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": 82.28571429
+    },
+    {
+      "name": "urgency_urgent",
+      "covers": [
+        "urgency_urgent"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
         "quantity": 10,
         "urgency": "urgent"
       },
       "surplus": {
         "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
         "quantity": 10,
-        "expires_at": "2026-11-07T12:00:00"
+        "expires_at": "2026-11-08T12:00:00Z"
       },
-      "distance_km": 10,
-      "expected_score": 89.142857
+      "distance_km": 5,
+      "expected_score": 90.28571429
     },
     {
-      "name": "perishable_expires_in_30_days",
-      "now": "2026-11-06T12:00:00",
+      "name": "expires_tomorrow",
+      "covers": [
+        "perishable_soon"
+      ],
+      "now": "2026-11-06T12:00:00Z",
       "need": {
         "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
         "quantity": 10,
         "urgency": "medium"
       },
       "surplus": {
         "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
         "quantity": 10,
-        "expires_at": "2026-12-06T12:00:00"
+        "expires_at": "2026-11-07T12:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": 85.14285714
+    },
+    {
+      "name": "expires_in_30_days",
+      "covers": [
+        "perishable_later"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-12-06T12:00:00Z"
       },
       "distance_km": 5,
       "expected_score": 68.0
     },
     {
-      "name": "perishable_expires_tomorrow",
-      "now": "2026-11-06T12:00:00",
+      "name": "already_expired",
+      "covers": [
+        "expired",
+        "filtered"
+      ],
+      "now": "2026-11-06T12:00:00Z",
       "need": {
         "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
         "quantity": 10,
         "urgency": "medium"
       },
       "surplus": {
         "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
         "quantity": 10,
-        "expires_at": "2026-11-07T12:00:00"
+        "expires_at": "2026-11-06T09:00:00Z"
       },
       "distance_km": 5,
-      "expected_score": 85.142857
+      "expected_score": null
+    },
+    {
+      "name": "expires_before_delivery",
+      "covers": [
+        "filtered"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-06T14:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": null
+    },
+    {
+      "name": "exactly_minimum_delivery_time",
+      "covers": [
+        "boundary"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-06T16:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": 87.52380952
+    },
+    {
+      "name": "exactly_expiry_horizon",
+      "covers": [
+        "boundary"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-13T12:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": 68.0
+    },
+    {
+      "name": "beyond_expiry_horizon",
+      "covers": [
+        "perishable_later"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-23T04:00:00Z"
+      },
+      "distance_km": 5,
+      "expected_score": 68.0
+    },
+    {
+      "name": "non_perishable_same_subcategory",
+      "covers": [
+        "non_perishable"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "clothes",
+        "subcategory": "blanket",
+        "quantity": 4,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "clothes",
+        "subcategory": "blanket",
+        "quantity": 4,
+        "expires_at": null
+      },
+      "distance_km": 5,
+      "expected_score": 85.0
     },
     {
       "name": "non_perishable_same_parent",
-      "now": "2026-11-06T12:00:00",
+      "covers": [
+        "non_perishable",
+        "same_parent"
+      ],
+      "now": "2026-11-06T12:00:00Z",
       "need": {
         "category": "clothes",
         "subcategory": "blanket",
@@ -84,17 +351,20 @@
       "expected_score": 70.0
     },
     {
-      "name": "non_perishable_perfect",
-      "now": "2026-11-06T12:00:00",
+      "name": "perfect_match",
+      "covers": [
+        "non_perishable"
+      ],
+      "now": "2026-11-06T12:00:00Z",
       "need": {
         "category": "mobility_aids",
-        "subcategory": "wheelchair",
+        "subcategory": "mobility_aids",
         "quantity": 1,
         "urgency": "urgent"
       },
       "surplus": {
         "category": "mobility_aids",
-        "subcategory": "wheelchair",
+        "subcategory": "mobility_aids",
         "quantity": 1,
         "expires_at": null
       },
@@ -102,71 +372,21 @@
       "expected_score": 100.0
     },
     {
-      "name": "close_pair",
-      "now": "2026-11-06T12:00:00",
+      "name": "wrong_category",
+      "covers": [
+        "wrong_category",
+        "filtered"
+      ],
+      "now": "2026-11-06T12:00:00Z",
       "need": {
         "category": "food",
-        "subcategory": "rice",
-        "quantity": 10,
-        "urgency": "low"
-      },
-      "surplus": {
-        "category": "food",
-        "subcategory": "rice",
-        "quantity": 10,
-        "expires_at": "2026-11-08T12:00:00"
-      },
-      "distance_km": 2,
-      "expected_score": 78.685714
-    },
-    {
-      "name": "far_pair",
-      "now": "2026-11-06T12:00:00",
-      "need": {
-        "category": "food",
-        "subcategory": "rice",
-        "quantity": 10,
-        "urgency": "low"
-      },
-      "surplus": {
-        "category": "food",
-        "subcategory": "rice",
-        "quantity": 10,
-        "expires_at": "2026-11-08T12:00:00"
-      },
-      "distance_km": 20,
-      "expected_score": 64.285714
-    },
-    {
-      "name": "distance_beyond_d_max",
-      "now": "2026-11-06T12:00:00",
-      "need": {
-        "category": "hygiene",
-        "subcategory": "soap",
-        "quantity": 5,
-        "urgency": "medium"
-      },
-      "surplus": {
-        "category": "hygiene",
-        "subcategory": "soap",
-        "quantity": 5,
-        "expires_at": null
-      },
-      "distance_km": 40,
-      "expected_score": 65.0
-    },
-    {
-      "name": "wrong_category_filtered",
-      "now": "2026-11-06T12:00:00",
-      "need": {
-        "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
         "quantity": 10,
         "urgency": "urgent"
       },
       "surplus": {
         "category": "clothes",
-        "subcategory": "jacket",
+        "subcategory": "blanket",
         "quantity": 10,
         "expires_at": null
       },
@@ -174,58 +394,89 @@
       "expected_score": null
     },
     {
-      "name": "already_expired_filtered",
-      "now": "2026-11-06T12:00:00",
+      "name": "zero_surplus_quantity",
+      "covers": [
+        "filtered"
+      ],
+      "now": "2026-11-06T12:00:00Z",
       "need": {
         "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
         "quantity": 10,
         "urgency": "urgent"
       },
       "surplus": {
         "category": "food",
-        "subcategory": "rice",
-        "quantity": 10,
-        "expires_at": "2026-11-06T09:00:00"
-      },
-      "distance_km": 3,
-      "expected_score": null
-    },
-    {
-      "name": "expires_before_delivery_filtered",
-      "now": "2026-11-06T12:00:00",
-      "need": {
-        "category": "food",
-        "subcategory": "rice",
-        "quantity": 10,
-        "urgency": "urgent"
-      },
-      "surplus": {
-        "category": "food",
-        "subcategory": "rice",
-        "quantity": 10,
-        "expires_at": "2026-11-06T14:00:00"
-      },
-      "distance_km": 3,
-      "expected_score": null
-    },
-    {
-      "name": "zero_quantity_filtered",
-      "now": "2026-11-06T12:00:00",
-      "need": {
-        "category": "food",
-        "subcategory": "rice",
-        "quantity": 10,
-        "urgency": "urgent"
-      },
-      "surplus": {
-        "category": "food",
-        "subcategory": "rice",
+        "subcategory": "rice_grains",
         "quantity": 0,
-        "expires_at": "2026-11-08T12:00:00"
+        "expires_at": "2026-11-08T12:00:00Z"
       },
       "distance_km": 3,
       "expected_score": null
+    },
+    {
+      "name": "zero_need_quantity",
+      "covers": [
+        "filtered"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 0,
+        "urgency": "urgent"
+      },
+      "surplus": {
+        "category": "food",
+        "subcategory": "rice_grains",
+        "quantity": 10,
+        "expires_at": "2026-11-08T12:00:00Z"
+      },
+      "distance_km": 3,
+      "expected_score": null
+    },
+    {
+      "name": "exactly_distance_limit",
+      "covers": [
+        "boundary",
+        "far"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "hygiene",
+        "subcategory": "hygiene",
+        "quantity": 5,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "hygiene",
+        "subcategory": "hygiene",
+        "quantity": 5,
+        "expires_at": null
+      },
+      "distance_km": 25,
+      "expected_score": 65.0
+    },
+    {
+      "name": "beyond_distance_limit",
+      "covers": [
+        "far"
+      ],
+      "now": "2026-11-06T12:00:00Z",
+      "need": {
+        "category": "hygiene",
+        "subcategory": "hygiene",
+        "quantity": 5,
+        "urgency": "medium"
+      },
+      "surplus": {
+        "category": "hygiene",
+        "subcategory": "hygiene",
+        "quantity": 5,
+        "expires_at": null
+      },
+      "distance_km": 40,
+      "expected_score": 65.0
     }
   ]
 }
