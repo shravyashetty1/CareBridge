@@ -50,3 +50,26 @@ Everything below starts as **Assumed**. Change a row only when you have a real o
 - All inputs are assumptions until we replace them with observations from the pilot home.
 - Matching ignores partial quantities: a big surplus matched with a small need wastes the rest.
 - Straight-line distance understates real road distance.
+
+## Perishability experiment (perishability.py)
+
+| Item | Value | Observed or assumed? |
+|---|---|---|
+| Expiry ON | normal weights: C 0.4, D 0.2, U 0.2, E 0.2 | Assumed |
+| Expiry OFF | expiry weight 0, the other three rescaled to sum to 1: C 0.5, D 0.25, U 0.25 | Assumed |
+| Seeds | 1 to 30, the same for every setting and method | Assumed |
+| Hard filters | the filters (category, quantity, at least 4 hours left) stay ON in both settings; only the expiry weight changes | Assumed |
+| Random method | ignores scores, so its result must not change between ON and OFF (used as a check) | n/a |
+| How we compare | same seed, expired units with expiry OFF minus ON; standard error = std of the differences / square root of the number of seeds | n/a |
+
+## Sensitivity analysis (sensitivity.py)
+
+| Item | Value | Observed or assumed? |
+|---|---|---|
+| Method | hungarian only | Assumed |
+| D_max values | 10, 25, 50 km | Assumed |
+| Expiry horizon H values | 72, 168, 336 hours | Assumed |
+| Seeds | 1 to 20 per setting | Assumed |
+
+## Report draft (write_report.py)
+Every number in docs/report/method_results.md is copied from the CSV files in sim/results. The wording around the numbers is generated from simple rules (for example "a consistent pattern" only if one method wins in at least 70% of seeds). Check and edit it before submitting.
