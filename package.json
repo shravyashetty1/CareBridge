@@ -7,8 +7,9 @@
     "doc": "docs"
   },
   "scripts": {
-      "test": "vitest run",
-  "seed:json": "tsx scripts/seed/generate.ts"
+    "test": "vitest run",
+    "seed:json": "tsx scripts/seed/generate.ts",
+    "db:seed": "tsx scripts/seed/insert.ts"
   },
   "repository": {
     "type": "git",
@@ -30,7 +31,8 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.6.0"
+    "@faker-js/faker": "^10.6.0",
+    "@supabase/supabase-js": "^2.119.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
