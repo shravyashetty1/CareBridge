@@ -1,6 +1,6 @@
 # CareBridge database schema
 
-Covers migrations 001–005. Source of truth: `supabase/migrations/`. Rebuild locally with `npx supabase db reset`.
+Covers migrations 001–007. Source of truth: `supabase/migrations/`. Rebuild locally with `npx supabase db reset`.
 Every table has Row Level Security (RLS) on. "Signed in" means a logged-in user (`authenticated`); anonymous visitors can read nothing below.
 
 ## Roles
@@ -121,6 +121,100 @@ const { data: checklist } = await supabase
   .order('sort_order')
 ```
 
+### `categories` (006)
+What can be posted. The Post screen loads this list, filtered by the home's type.
+
+| `slug` | Name | Parent | Perishable | For |
+| --- | --- | --- | --- | --- |
+| `food` | Food | – | Yes | Both |
+| `rice_grains` | Rice and grains | food | Yes | Both |
+| `cooked_food` | Cooked food | food | Yes | Both |
+| `fruit_veg` | Fruit and vegetables | food | Yes | Both |
+| `dairy` | Dairy | food | Yes | Both |
+| `clothes` | Clothes | – | No | Both |
+| `toys_books` | Toys and books | – | No | Orphanage |
+| `school_supplies` | School supplies | – | No | Orphanage |
+| `medical_supplies` | Medical supplies | – | Yes | Both |
+| `hygiene` | Hygiene | – | No | Both |
+| `mobility_aids` | Mobility aids | – | No | Old-age home |
+
+- **Read:** any signed-in user. **Write:** nobody from the app.
+
+```js
+const { data: categories } = await supabase
+  .from('categories')
+  .select('slug, name, parent_slug, perishable, applies_to')
+  .in('applies_to', ['both', institutionType])
+  .order('sort_order')
+```
+
+### `posts` (006)
+A need ("we need") or a surplus ("we have extra") from one home.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `id` | uuid | Post id |
+| `institution_id` | uuid | The home that posted it |
+| `kind` | `need` / `surplus` | Which board it's on |
+| `category` | text | A `categories.slug` allowed for this home's type |
+| `item` | text, 2–120 chars | What it is, e.g. "Rice" |
+| `quantity` | number > 0 | How much |
+| `unit` | `kg` / `litres` / `pieces` / `packets` / `pairs` / `sets` / `boxes` | Unit for the quantity |
+| `urgency` | `low` / `medium` / `urgent` | Default `medium` |
+| `expires_at` | timestamptz | **Required and in the future for perishable surplus.** Optional "needed by" date for needs |
+| `status` | see below | Starts `draft` |
+| `location` | geography | Copied from the home automatically. **Not readable by app users** |
+| `fulfilled_quantity` | number | How much has been confirmed delivered (set by the system on confirm). Readable, never editable |
+| `created_at` | timestamptz | When posted |
+
+| Status | Meaning | Who sets it |
+| --- | --- | --- |
+| `draft` | Saved, not visible to others | Owner |
+| `open` | Live. Only possible once the home is verified | Owner |
+| `matched` | Need fully delivered and confirmed | System (on the confirm that completes it) |
+| `closed` | Owner took it down | Owner |
+| `expired` | Past its expiry | System (later) |
+
+- **Read:** the owner sees all its posts; other signed-in users see `open`, unexpired posts of verified homes; admins see everything.
+- **Insert:** the owner, for its own home only. A pending home can only save drafts.
+- **Update:** the owner can change `item`, `quantity`, `unit`, `urgency`, `expires_at`, `status`. Not the category, kind or home.
+- **Delete:** nobody. Close the post instead.
+- **Important for the frontend:** never use `.select('*')` on posts. The `location` column is hidden, so `*` is refused. List the columns, e.g. `.select('id, kind, category, item, quantity, unit, urgency, expires_at, status, created_at')`.
+
+### `pledges` (007)
+A promise to bring some of a need. Users never write this table: only `create_pledge()` and `transition_pledge()` change it.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `id` | uuid | Pledge id |
+| `need_post_id` | uuid | The need being covered |
+| `receiving_institution_id` | uuid | The home that receives |
+| `surplus_post_id` | uuid, optional | Set when a home gives from its own surplus post |
+| `pledger_id` | uuid | Who is bringing it (a donor, or a home's owner) |
+| `quantity` | number | How much |
+| `status` | see the state machine below | Starts `pledged` |
+| `dispute_reason` | text | Set when the home reports a problem |
+| `need_item`, `need_unit`, `receiving_institution_name`, `pledger_name` | text | Copied in at creation, so both sides can show the pledge even after the post closes |
+| `created_at`, `updated_at` | timestamptz | Times |
+
+**State machine** (`transition_pledge(pledge_id, action, reason?)`):
+
+| Action | Who | From | To |
+| --- | --- | --- | --- |
+| `start` | Pledger | `pledged` | `in_transit` |
+| `deliver` | Pledger | `in_transit` | `delivered` |
+| `cancel` | Pledger | `pledged` or `in_transit` | `cancelled` |
+| `confirm` | Receiving home | `delivered` | `confirmed` |
+| `dispute` (reason required) | Receiving home | `delivered` | `disputed` |
+
+Every other move is refused. On `confirm`, the need's `fulfilled_quantity` goes up, and the need becomes `matched` when it is fully delivered.
+
+- **Read:** the pledger, the receiving home, and admins.
+- **Write:** only through the functions below.
+
+### `pledge_events` (007)
+The history of every pledge: one row per move (`from_status`, `to_status`, `actor_id`, `reason`, `at`). Readable by whoever can read the pledge. Nobody writes it directly. Use it for the progress tracker on the pledge status screen.
+
 ### `audit_log` (003)
 Append-only history of institution status changes. Rows are written only by a database trigger.
 
@@ -153,6 +247,57 @@ const { data: institutionId, error } = await supabase.rpc('register_institution'
   p_contact_person: 'Mrs. Lakshmi R',
 })
 ```
+
+### `nearby_posts(p_lat, p_lng, p_radius_km, p_kind, p_category)` → list of posts
+Open posts of verified homes within the radius, nearest first. Returns `post_id`, `institution_id`, `institution_name`, `institution_type`, `kind`, `category`, `item`, `quantity`, `unit`, `urgency`, `expires_at`, `distance_km` (rounded to 0.1 km), `created_at`, `remaining_quantity` (for a need: quantity minus everything pledged and not cancelled). Needs that are already fully pledged are left out. No phone numbers, addresses or exact locations.
+
+- `p_radius_km`: 0–100, default 10.
+- `p_kind`: `'need'`, `'surplus'`, or `null` for both.
+- `p_category`: a slug, or `null` for all. A parent includes its children (`'food'` also returns rice, dairy and so on).
+
+```js
+const { data: posts } = await supabase.rpc('nearby_posts', {
+  p_lat: 12.9716, p_lng: 77.5946, p_radius_km: 10,
+  p_kind: 'need',      // or 'surplus' or null
+  p_category: null,
+})
+```
+
+### `create_pledge(p_need_post_id, p_quantity, p_surplus_post_id?)` → pledge id
+Any signed-in user pledges to an **open need** of a verified home that isn't their own, for at most what's still needed. A home giving from its surplus passes its own open surplus post as `p_surplus_post_id`.
+
+```js
+const { data: pledgeId, error } = await supabase.rpc('create_pledge', {
+  p_need_post_id: postId,
+  p_quantity: 4,
+  // p_surplus_post_id: mySurplusPostId,   // only when a home gives from its surplus
+})
+// error.message is readable, e.g. "Only 6 pieces more needed"
+```
+
+### `transition_pledge(p_pledge_id, p_action, p_reason?)` → new status
+Moves a pledge along the state machine above. `p_action` is one of `start`, `deliver`, `cancel`, `confirm`, `dispute`. A second click on the same button is refused safely.
+
+```js
+const { data: newStatus, error } = await supabase.rpc('transition_pledge', {
+  p_pledge_id: pledgeId,
+  p_action: 'confirm',            // or 'dispute' with p_reason: 'Two boxes were damaged'
+})
+```
+
+### `get_pledge_contact(p_pledge_id)` → name, contact person, phone, address
+Delivery details of the receiving home. Only for the pledger, and only while the pledge isn't cancelled.
+
+### `approve_institution(p_id, p_reason?)` and `reject_institution(p_id, p_reason)` (admins only)
+Approve: a `pending` or `expired` home becomes `verified_docs` for 12 months, and its pending documents are marked accepted. Reject (reason required): the home becomes `suspended`. Both write the reason to the audit log.
+
+```js
+await supabase.rpc('approve_institution', { p_id: institutionId, p_reason: 'JJ Act certificate and Darpan ID checked' })
+await supabase.rpc('reject_institution',  { p_id: institutionId, p_reason: 'Registration number not found' })
+```
+
+### `my_institution_id()` → uuid
+The signed-in user's institution id, or null for a donor. Handy when creating a post.
 
 ### `is_admin()` → boolean
 True if the caller is an admin. Useful for showing the admin screen. Real security still comes from RLS.

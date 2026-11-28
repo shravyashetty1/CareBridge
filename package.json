@@ -23,16 +23,6 @@
   },
   "homepage": "https://github.com/shravyashetty1/CareBridge#readme",
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "supabase": "^3.1.0",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
-  },
-  "dependencies": {
-    "@faker-js/faker": "^10.6.0"
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true
+    "supabase": "^3.4.0"
   }
 }
