@@ -1,0 +1,5 @@
+          fulfilment_rate total_distance_km    items_expired
+random      0.58 +/- 0.07   788.7 +/- 103.7  136.0 +/- 118.5
+greedy      0.59 +/- 0.06   686.4 +/- 104.6  113.8 +/- 101.7
+hungarian   0.59 +/- 0.07   681.9 +/- 100.1  112.0 +/- 100.4
+20 runs per method. Each cell is mean +/- std.
