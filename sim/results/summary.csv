@@ -1,0 +1,4 @@
+method,fulfilment_rate_mean,fulfilment_rate_std,total_distance_km_mean,total_distance_km_std,items_expired_mean,items_expired_std
+random,0.5832,0.0712,788.7176,103.6725,136.0,118.4501
+greedy,0.5922,0.0647,686.4023,104.6077,113.85,101.7154
+hungarian,0.5927,0.0682,681.9366,100.1111,112.0,100.3662

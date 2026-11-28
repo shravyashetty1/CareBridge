@@ -1,3 +1,10 @@
 ﻿pytest
 numpy
 scipy
+
+pytest
+numpy
+scipy
+pandas
+matplotlib
+
