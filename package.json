@@ -7,10 +7,10 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "vitest run",
-    "seed:json": "tsx scripts/seed/generate.ts",
-    "db:seed": "tsx scripts/seed/insert.ts"
-  },
+  "test": "vitest run",
+  "seed:json": "tsx scripts/seed/generate.ts",
+  "db:seed": "tsx scripts/seed/insert.ts"
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shravyashetty1/CareBridge.git"
@@ -24,17 +24,9 @@
   },
   "homepage": "https://github.com/shravyashetty1/CareBridge#readme",
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "supabase": "^3.1.0",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "supabase": "^3.4.0"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.6.0",
     "@supabase/supabase-js": "^2.119.2"
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true
   }
 }
