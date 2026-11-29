@@ -57,8 +57,8 @@ begin
     raise exception 'TEST 1 FAILED: user added a category';
   exception when insufficient_privilege then null;
   end;
-  if n = 11 then
-    raise notice 'TEST 1 PASSED: 11 categories readable, users cannot add any';
+  if n = 12 then
+    raise notice 'TEST 1 PASSED: 12 categories readable, users cannot add any';
   else
     raise exception 'TEST 1 FAILED: % categories', n;
   end if;
