@@ -1,6 +1,6 @@
 # CareBridge database schema
 
-Covers migrations 001–007. Source of truth: `supabase/migrations/`. Rebuild locally with `npx supabase db reset`.
+Covers migrations 001–008. Source of truth: `supabase/migrations/`. Rebuild locally with `npx supabase db reset`.
 Every table has Row Level Security (RLS) on. "Signed in" means a logged-in user (`authenticated`); anonymous visitors can read nothing below.
 
 ## Roles
@@ -137,6 +137,7 @@ What can be posted. The Post screen loads this list, filtered by the home's type
 | `medical_supplies` | Medical supplies | – | Yes | Both |
 | `hygiene` | Hygiene | – | No | Both |
 | `mobility_aids` | Mobility aids | – | No | Old-age home |
+| `skills_teaching` | Skills and teaching | – | No | Both |
 
 - **Read:** any signed-in user. **Write:** nobody from the app.
 
@@ -159,19 +160,20 @@ A need ("we need") or a surplus ("we have extra") from one home.
 | `category` | text | A `categories.slug` allowed for this home's type |
 | `item` | text, 2–120 chars | What it is, e.g. "Rice" |
 | `quantity` | number > 0 | How much |
-| `unit` | `kg` / `litres` / `pieces` / `packets` / `pairs` / `sets` / `boxes` | Unit for the quantity |
+| `unit` | `kg` / `litres` / `pieces` / `packets` / `pairs` / `sets` / `boxes` / `sessions` / `hours` | Unit for the quantity (`sessions` / `hours` for skills and teaching) |
 | `urgency` | `low` / `medium` / `urgent` | Default `medium` |
 | `expires_at` | timestamptz | **Required and in the future for perishable surplus.** Optional "needed by" date for needs |
 | `status` | see below | Starts `draft` |
 | `location` | geography | Copied from the home automatically. **Not readable by app users** |
-| `fulfilled_quantity` | number | How much has been confirmed delivered (set by the system on confirm). Readable, never editable |
+| `fulfilled_quantity` | number | Need side: how much has been confirmed delivered (set by the system on confirm). Readable, never editable |
+| `given_quantity` | number | Surplus side: how much has been confirmed given away. Readable, never editable |
 | `created_at` | timestamptz | When posted |
 
 | Status | Meaning | Who sets it |
 | --- | --- | --- |
 | `draft` | Saved, not visible to others | Owner |
 | `open` | Live. Only possible once the home is verified | Owner |
-| `matched` | Need fully delivered and confirmed | System (on the confirm that completes it) |
+| `matched` | Need fully delivered, or surplus fully given, and confirmed | System (on the confirm that completes it) |
 | `closed` | Owner took it down | Owner |
 | `expired` | Past its expiry | System (later) |
 
@@ -215,6 +217,24 @@ Every other move is refused. On `confirm`, the need's `fulfilled_quantity` goes 
 ### `pledge_events` (007)
 The history of every pledge: one row per move (`from_status`, `to_status`, `actor_id`, `reason`, `at`). Readable by whoever can read the pledge. Nobody writes it directly. Use it for the progress tracker on the pledge status screen.
 
+### `matches` (008)
+A suggested pairing of one home's **surplus** with another home's **need**. It comes from the matching engine (`source = engine`, with a score and a reason) or from a home tapping "Request this" (`source = request`). The surplus home decides.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `id` | uuid | Match id |
+| `surplus_post_id`, `need_post_id` | uuid | The two posts. One match per pair |
+| `surplus_institution_id`, `need_institution_id` | uuid | The giving and receiving homes (never the same) |
+| `score` | 0–100 | Engine score; empty for requests |
+| `reason` | text | Plain-language reason, e.g. "Rice expiring in 2 days; Test Home A is 1.1 km away and needs rice (urgent)" |
+| `source` | `engine` / `request` | Where it came from |
+| `status` | `suggested` / `accepted` / `declined` | Starts `suggested` |
+| `pledge_id` | uuid | The pledge created when accepted |
+
+- **Read:** the two homes involved, and admins. For the screen, use `my_matches()`, which adds names, items and distance.
+- **Write:** nobody directly. Only the functions below.
+- **Skills and teaching** posts work exactly like other posts, with unit `sessions` or `hours` and no expiry.
+
 ### `audit_log` (003)
 Append-only history of institution status changes. Rows are written only by a database trigger.
 
@@ -249,7 +269,7 @@ const { data: institutionId, error } = await supabase.rpc('register_institution'
 ```
 
 ### `nearby_posts(p_lat, p_lng, p_radius_km, p_kind, p_category)` → list of posts
-Open posts of verified homes within the radius, nearest first. Returns `post_id`, `institution_id`, `institution_name`, `institution_type`, `kind`, `category`, `item`, `quantity`, `unit`, `urgency`, `expires_at`, `distance_km` (rounded to 0.1 km), `created_at`, `remaining_quantity` (for a need: quantity minus everything pledged and not cancelled). Needs that are already fully pledged are left out. No phone numbers, addresses or exact locations.
+Open posts of verified homes within the radius, nearest first. Returns `post_id`, `institution_id`, `institution_name`, `institution_type`, `kind`, `category`, `item`, `quantity`, `unit`, `urgency`, `expires_at`, `distance_km` (rounded to 0.1 km), `created_at`, `remaining_quantity` (for a need: quantity minus everything pledged and not cancelled; for surplus: quantity minus everything given or promised from it). Posts with nothing remaining are left out. No phone numbers, addresses or exact locations.
 
 - `p_radius_km`: 0–100, default 10.
 - `p_kind`: `'need'`, `'surplus'`, or `null` for both.
@@ -262,6 +282,27 @@ const { data: posts } = await supabase.rpc('nearby_posts', {
   p_category: null,
 })
 ```
+
+### `my_matches()` → the Suggested matches screen
+All matches involving my home, suggested ones first, best score first. Columns: `match_id`, `my_side` (`giver` or `receiver`), `surplus_post_id`, `surplus_item`, `surplus_unit`, `surplus_available`, `need_post_id`, `need_item`, `need_unit`, `need_remaining`, `need_urgency`, `other_institution_name`, `distance_km`, `score`, `reason`, `source`, `status`, `pledge_id`, `created_at`.
+
+```js
+const { data: matches } = await supabase.rpc('my_matches')
+```
+
+### `request_surplus(p_surplus_post_id, p_my_need_post_id)` → match id
+"Request this" on another verified home's open surplus, for one of my own open needs in the same category family (rice can go to a cooked-food need, both being food; rice can't go to a clothes need). Asking twice returns the same match. Not allowed for your own surplus, or after the other home declined.
+
+### `accept_match(p_match_id, p_quantity)` → pledge id, and `decline_match(p_match_id)`
+Only the home that has the surplus can accept or decline. Accepting creates a normal pledge from the surplus to the need (then the usual start, deliver, confirm), and refuses more than the surplus has left or the need still needs. When that pledge is confirmed, the surplus's `given_quantity` goes up, and it becomes `matched` once all of it is given.
+
+```js
+const { data: pledgeId, error } = await supabase.rpc('accept_match', { p_match_id: matchId, p_quantity: 10 })
+await supabase.rpc('decline_match', { p_match_id: matchId })
+```
+
+### `matching_input()` and `save_matches(p_matches)` (matching engine only)
+Callable only with the service role, inside the `run-matching` Edge Function, never from the app. `matching_input()` returns open needs and surplus of verified homes with `lat`, `lng`, `parent_category`, `perishable`, `remaining` and the rest of the post. `save_matches` takes a JSON array of `{surplus_post_id, need_post_id, score, reason}`, skips invalid pairs and pairs that already exist, and returns how many it saved.
 
 ### `create_pledge(p_need_post_id, p_quantity, p_surplus_post_id?)` → pledge id
 Any signed-in user pledges to an **open need** of a verified home that isn't their own, for at most what's still needed. A home giving from its surplus passes its own open surplus post as `p_surplus_post_id`.
