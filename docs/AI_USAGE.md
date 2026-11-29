@@ -13,3 +13,4 @@
 |2026-11-04| Shalini | Claude | greedy_vs_hungarian.py(greedy 100 vs Hungarian 165 example)and CONTRACTS_scoring.md | ran it and checked the totals |
 |2026-11-26| Shalini |Claude|matching.py(randon,greedy,hungarian matching),test_matching.py (15 test) and run_matching_demo.py| ran pytest (56 passed ),checked the 2x2 example (greedy 100 hungarian 165)and a 3x3 example |
 |2026-11-27 | Shalini |Claude and chat gpt | generate.py(data generator),metrics.py,experiment.py(20 runs),plots.py(3 charts),their tests and ASSUMPTIONS .md |ran pytest(56 passed),checked the metrics on example,checked 60 rows in experiment.csv |
+| 2026-11-28 | Shravya | Claude | Seed insert script, Browse and Login pages, Vercel setup, merge fixes | Shravya ran and tested each on local Supabase; build passes |
