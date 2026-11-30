@@ -1,1 +1,69 @@
 @import "tailwindcss";
+@theme {
+  /* Font (loaded from Google Fonts in web/index.html) */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand */
+  --color-primary: #1e7b75;        /* buttons, links, selected states */
+  --color-primary-hover: #268c85;
+  --color-primary-tint: #e6f3f1;   /* selected chips, info boxes */
+  --color-deep: #2d3e3d;           /* secondary structure, icons */
+
+  /* Text */
+  --color-ink: #192827;            /* main text */
+  --color-muted: #5c6e6d;          /* helper text, timestamps */
+
+  /* Surfaces */
+  --color-canvas: #faf8f5;         /* page background */
+  --color-canvas-deep: #f5f2eb;
+  --color-card: #ffffff;
+  --color-line: #e4dfd7;           /* card and input borders */
+
+  /* Urgent: ONLY for urgent needs and time-critical alerts */
+  --color-urgent: #d97706;
+  --color-urgent-deep: #b45309;
+  --color-urgent-tint: #fef3c7;
+
+  /* Errors */
+  --color-danger: #ba1a1a;
+  --color-danger-tint: #ffdad6;
+
+  /* Status badges: background (-bg) and text (-fg) */
+  --color-pending-bg: #f5f2eb;
+  --color-pending-fg: #5c6e6d;
+  --color-verified-bg: #e6f3f1;
+  --color-verified-fg: #1e7b75;
+  --color-open-bg: #ebf5f8;
+  --color-open-fg: #1d6e82;
+  --color-pledged-bg: #f0f1f7;
+  --color-pledged-fg: #3c4a6f;
+  --color-transit-bg: #fef7e6;
+  --color-transit-fg: #926207;
+  --color-delivered-bg: #ebf5ef;
+  --color-delivered-fg: #1c6c3e;
+  --color-confirmed-bg: #e6f3f1;
+  --color-confirmed-fg: #192827;
+  --color-disputed-bg: #fdeee9;
+  --color-disputed-fg: #a33b24;
+
+  /* Corners (DESIGN.md): inputs/chips 8px, cards 16px, sheets 24px */
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Soft shadows */
+  --shadow-card: 0 2px 8px rgba(25, 40, 39, 0.04);
+  --shadow-sheet: 0 8px 24px rgba(25, 40, 39, 0.08);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;   /* body text never below 16px */
+    line-height: 1.5;
+  }
+}
