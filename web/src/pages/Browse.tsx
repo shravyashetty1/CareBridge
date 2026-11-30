@@ -18,6 +18,7 @@ interface NearbyPost {
   category: string
   item: string
   quantity: number
+  remaining_quantity: number
   unit: string
   urgency: Urgency
   expires_at: string | null
@@ -314,7 +315,10 @@ export default function Browse() {
                             <div className="min-w-0 flex-1">
                               <p className="text-stone-900">
                                 <span className="font-medium">{p.kind === 'need' ? 'Needs: ' : 'Has extra: '}</span>
-                                {p.item}, {p.quantity} {p.unit}
+                                {p.item}, {p.remaining_quantity} {p.unit}
+{p.remaining_quantity < p.quantity && (
+  <span className="text-stone-500"> (of {p.quantity})</span>
+)}
                               </p>
                               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
                                 <UrgencyTag urgency={p.urgency} />
