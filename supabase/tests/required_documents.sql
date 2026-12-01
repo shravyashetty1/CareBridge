@@ -90,17 +90,37 @@ begin
   raise notice 'TEST 5 PASSED: checklist document accepted';
 end $$;
 
--- TEST 6: anonymous visitors cannot read the checklist
+-- TEST 6 (changed in 010): anonymous visitors CAN read the checklist
+-- (the Register page shows it before the account exists) but still cannot change it
 reset role;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 
 do $$
+declare n int; blocked int := 0;
 begin
-  perform count(*) from public.required_documents;
-  raise exception 'TEST 6 FAILED: anon can read required_documents';
-exception when insufficient_privilege then
-  raise notice 'TEST 6 PASSED: anonymous visitors cannot read the checklist';
+  select count(*) into n from public.required_documents;
+  if n <> 7 then
+    raise exception 'TEST 6 FAILED: anon sees % checklist rows, expected 7', n;
+  end if;
+  begin
+    insert into public.required_documents (institution_type, doc_type, label, required)
+    values ('orphanage', 'anon_doc', 'Anon doc', false);
+  exception when insufficient_privilege then blocked := blocked + 1;
+  end;
+  begin
+    update public.required_documents set required = false;
+  exception when insufficient_privilege then blocked := blocked + 1;
+  end;
+  begin
+    delete from public.required_documents;
+  exception when insufficient_privilege then blocked := blocked + 1;
+  end;
+  if blocked = 3 then
+    raise notice 'TEST 6 PASSED: anonymous visitors can read the checklist (7 rows) but not change it';
+  else
+    raise exception 'TEST 6 FAILED: anon changed the checklist (% of 3 blocked)', blocked;
+  end if;
 end $$;
 
 rollback;
