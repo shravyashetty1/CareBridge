@@ -8,11 +8,13 @@ import Pledge from './pages/Pledge'
 import Post from './pages/Post'
 import Register from './pages/Register'
 import Welcome from './pages/Welcome'
+import Waiting from './pages/Waiting'
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/waiting" element={<Waiting />} />
         <Route path="/" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

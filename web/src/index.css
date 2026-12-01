@@ -1,34 +1,71 @@
 @import "tailwindcss";
 @theme {
-  /* Font (loaded from Google Fonts in web/index.html) */
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand */
-  --color-primary: #1e7b75;        /* buttons, links, selected states */
+  /* ---- Stitch colours (identical in all 8 screens) ---- */
+  --color-background: #ecfdfb;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-inverse-on-surface: #e3f4f2;
+  --color-inverse-primary: #82d5cd;
+  --color-inverse-surface: #243332;
+  --color-on-background: #0f1e1d;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #93000a;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #befff8;
+  --color-on-primary-fixed: #00201e;
+  --color-on-primary-fixed-variant: #00504c;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #546665;
+  --color-on-secondary-fixed: #0d1e1e;
+  --color-on-secondary-fixed-variant: #394a49;
+  --color-on-surface: #0f1e1d;
+  --color-on-surface-variant: #3e4947;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #ffefe6;
+  --color-on-tertiary-fixed: #2f1500;
+  --color-on-tertiary-fixed-variant: #6e3900;
+  --color-outline: #6e7978;
+  --color-outline-variant: #bec9c7;
+  --color-primary: #00615c;
+  --color-primary-container: #1e7b75;
+  --color-primary-fixed: #9ef1ea;
+  --color-primary-fixed-dim: #82d5cd;
+  --color-secondary: #506261;
+  --color-secondary-container: #d0e4e2;
+  --color-secondary-fixed: #d3e6e4;
+  --color-secondary-fixed-dim: #b7cac9;
+  --color-surface: #ecfdfb;
+  --color-surface-bright: #ecfdfb;
+  --color-surface-container: #e0f1ef;
+  --color-surface-container-high: #dbecea;
+  --color-surface-container-highest: #d5e6e4;
+  --color-surface-container-low: #e6f7f5;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-dim: #ccdddb;
+  --color-surface-tint: #006a64;
+  --color-surface-variant: #d5e6e4;
+  --color-tertiary: #844600;
+  --color-tertiary-container: #a85a00;
+  --color-tertiary-fixed: #ffdcc3;
+  --color-tertiary-fixed-dim: #ffb77d;
+
+  /* ---- Extra colours we use (admin page, status badges, urgent) ---- */
   --color-primary-hover: #268c85;
-  --color-primary-tint: #e6f3f1;   /* selected chips, info boxes */
-  --color-deep: #2d3e3d;           /* secondary structure, icons */
-
-  /* Text */
-  --color-ink: #192827;            /* main text */
-  --color-muted: #5c6e6d;          /* helper text, timestamps */
-
-  /* Surfaces */
-  --color-canvas: #faf8f5;         /* page background */
+  --color-primary-tint: #e6f3f1;
+  --color-deep: #2d3e3d;
+  --color-ink: #192827;
+  --color-muted: #5c6e6d;
+  --color-canvas: #faf8f5;
   --color-canvas-deep: #f5f2eb;
   --color-card: #ffffff;
-  --color-line: #e4dfd7;           /* card and input borders */
-
-  /* Urgent: ONLY for urgent needs and time-critical alerts */
+  --color-line: #e4dfd7;
   --color-urgent: #d97706;
   --color-urgent-deep: #b45309;
   --color-urgent-tint: #fef3c7;
-
-  /* Errors */
   --color-danger: #ba1a1a;
   --color-danger-tint: #ffdad6;
-
-  /* Status badges: background (-bg) and text (-fg) */
   --color-pending-bg: #f5f2eb;
   --color-pending-fg: #5c6e6d;
   --color-verified-bg: #e6f3f1;
@@ -46,24 +83,85 @@
   --color-disputed-bg: #fdeee9;
   --color-disputed-fg: #a33b24;
 
-  /* Corners (DESIGN.md): inputs/chips 8px, cards 16px, sheets 24px */
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  /* ---- Stitch type scale: font-<name> sets the font, text-<name> the size ---- */
+  --font-body-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-title-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 26px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 15px;
+  --text-body-sm--line-height: 22px;
+  --text-body-sm--font-weight: 400;
+  --text-headline-lg: 30px;
+  --text-headline-lg--line-height: 38px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 22px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 600;
+  --text-title-md: 18px;
+  --text-title-md--line-height: 26px;
+  --text-title-md--font-weight: 600;
 
-  /* Soft shadows */
+  /* ---- Stitch spacing names: px-gutter, gap-space-sm, p-space-md ... ---- */
+  --spacing-gutter: 1rem;
+  --spacing-gutter-sm: 0.75rem;
+  --spacing-margin: 1rem;
+  --spacing-margin-sm: 0.75rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-xl: 2rem;
+  --spacing-space-xs: 0.25rem;
+
+  /* ---- Stitch corners: rounded-lg = 8px, rounded-xl = 12px ---- */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
   --shadow-card: 0 2px 8px rgba(25, 40, 39, 0.04);
   --shadow-sheet: 0 8px 24px rgba(25, 40, 39, 0.08);
 }
 
+/* Safe-area padding used by the Stitch screens (phone notches) */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 @layer base {
   html {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
   }
   body {
     font-family: var(--font-sans);
-    font-size: 16px;   /* body text never below 16px */
+    font-size: 16px;
     line-height: 1.5;
+    margin: 0;
+    overscroll-behavior-y: none;
   }
 }
