@@ -1,11 +1,11 @@
 -- supabase/tests/matching.sql
--- Tests for migration 008 (skills, matches, engine functions, requests, accept/decline, given_quantity).
+-- Tests for migrations 008 and 009 (skills, matches, engine functions, requests, accept/decline, given_quantity, review fixes).
 -- LOCAL Supabase only. Rolled back at the end.
 --
 --   npx supabase db reset
 --   Get-Content supabase/tests/matching.sql | docker exec -i supabase_db_CareBridge psql -U postgres -d postgres
 --
--- Expected: TEST 1 .. TEST 16 PASSED, then FINAL CHECK PASSED.
+-- Expected: TEST 1 .. TEST 19 PASSED, then FINAL CHECK PASSED.
 -- People: A = orphanage with needs, B = old-age home with surplus, C = admin,
 --         D = donor, E = a home that gets suspended.
 
@@ -504,6 +504,96 @@ begin
   raise exception 'TEST 16 FAILED: donor requested surplus';
 exception when insufficient_privilege then
   raise notice 'TEST 16 PASSED: only registered homes can request surplus';
+end $$;
+
+-- ===============================================================
+-- Fixes from the attack review
+-- ===============================================================
+reset role;
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","role":"authenticated"}', true);
+set local role authenticated;
+
+-- TEST 17: calling create_pledge directly can't over-give surplus or link the wrong kind of item
+do $$
+declare blocked int := 0;
+begin
+  begin
+    perform public.create_pledge(current_setting('test.n_cooked')::uuid, 16, current_setting('test.s_rice')::uuid);
+    raise exception 'TEST 17 FAILED: gave 16 kg from a surplus with 15 kg left';
+  exception when check_violation then blocked := blocked + 1;
+  end;
+  begin
+    perform public.create_pledge(current_setting('test.n_clothes')::uuid, 1, current_setting('test.s_rice')::uuid);
+    raise exception 'TEST 17 FAILED: rice surplus linked to a clothes need';
+  exception when check_violation then blocked := blocked + 1;
+  end;
+  raise notice 'TEST 17 PASSED: direct pledges respect surplus left and item kind (% of 2)', blocked;
+end $$;
+
+-- A posts an apples need and requests B's rice for it (both food)
+reset role;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+set local role authenticated;
+do $$
+declare v uuid;
+begin
+  insert into public.posts (institution_id, kind, category, item, quantity, unit, status)
+  values (current_setting('test.inst_a')::uuid, 'need', 'fruit_veg', 'Apples', 5, 'kg', 'open')
+  returning id into v;
+  perform set_config('test.m_apples', public.request_surplus(current_setting('test.s_rice')::uuid, v)::text, true);
+end $$;
+
+reset role;
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","role":"authenticated"}', true);
+set local role authenticated;
+
+-- TEST 18: cancelling the pledge from an accepted match puts the match back to suggested
+do $$
+declare v uuid; r record; again uuid;
+begin
+  v := public.accept_match(current_setting('test.m_apples')::uuid, 5);
+  perform public.transition_pledge(v, 'cancel');
+  select status::text as status, pledge_id into r from public.matches where id = current_setting('test.m_apples')::uuid;
+  again := public.accept_match(current_setting('test.m_apples')::uuid, 5);
+  if r.status = 'suggested' and r.pledge_id is null and again is not null then
+    raise notice 'TEST 18 PASSED: cancel re-opens the match, and it can be accepted again';
+  else
+    raise exception 'TEST 18 FAILED: after cancel %', to_jsonb(r);
+  end if;
+end $$;
+
+-- B posts 18 small surplus items for the spam test
+do $$
+begin
+  for i in 1..18 loop
+    insert into public.posts (institution_id, kind, category, item, quantity, unit, status)
+    values (current_setting('test.inst_b')::uuid, 'surplus', 'clothes', 'Bulk shirt ' || i, 1, 'pieces', 'open');
+  end loop;
+end $$;
+
+reset role;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+set local role authenticated;
+
+-- TEST 19: at most 20 new requests a day (A already sent 3, so 17 more work and the next is refused)
+do $$
+declare r record; ok int := 0; refused boolean := false;
+begin
+  for r in select id from public.posts
+            where institution_id = current_setting('test.inst_b')::uuid
+              and kind = 'surplus' and item like 'Bulk shirt %' loop
+    begin
+      perform public.request_surplus(r.id, current_setting('test.n_clothes')::uuid);
+      ok := ok + 1;
+    exception when program_limit_exceeded then
+      refused := true;
+    end;
+  end loop;
+  if ok = 17 and refused then
+    raise notice 'TEST 19 PASSED: daily request limit of 20 enforced';
+  else
+    raise exception 'TEST 19 FAILED: % accepted, refused = %', ok, refused;
+  end if;
 end $$;
 
 -- ===============================================================

@@ -1,6 +1,6 @@
 # CareBridge database schema
 
-Covers migrations 001–008. Source of truth: `supabase/migrations/`. Rebuild locally with `npx supabase db reset`.
+Covers migrations 001–009. Source of truth: `supabase/migrations/`. Rebuild locally with `npx supabase db reset`.
 Every table has Row Level Security (RLS) on. "Signed in" means a logged-in user (`authenticated`); anonymous visitors can read nothing below.
 
 ## Roles
@@ -291,10 +291,10 @@ const { data: matches } = await supabase.rpc('my_matches')
 ```
 
 ### `request_surplus(p_surplus_post_id, p_my_need_post_id)` → match id
-"Request this" on another verified home's open surplus, for one of my own open needs in the same category family (rice can go to a cooked-food need, both being food; rice can't go to a clothes need). Asking twice returns the same match. Not allowed for your own surplus, or after the other home declined.
+"Request this" on another verified home's open surplus, for one of my own open needs in the same category family (rice can go to a cooked-food need, both being food; rice can't go to a clothes need). Asking twice returns the same match. Not allowed for your own surplus, or after the other home declined. Limit: 20 new requests a day per person.
 
 ### `accept_match(p_match_id, p_quantity)` → pledge id, and `decline_match(p_match_id)`
-Only the home that has the surplus can accept or decline. Accepting creates a normal pledge from the surplus to the need (then the usual start, deliver, confirm), and refuses more than the surplus has left or the need still needs. When that pledge is confirmed, the surplus's `given_quantity` goes up, and it becomes `matched` once all of it is given.
+Only the home that has the surplus can accept or decline. Accepting creates a normal pledge from the surplus to the need (then the usual start, deliver, confirm), and refuses more than the surplus has left or the need still needs. When that pledge is confirmed, the surplus's `given_quantity` goes up, and it becomes `matched` once all of it is given. If the pledge is cancelled, the match goes back to `suggested` and can be accepted again.
 
 ```js
 const { data: pledgeId, error } = await supabase.rpc('accept_match', { p_match_id: matchId, p_quantity: 10 })

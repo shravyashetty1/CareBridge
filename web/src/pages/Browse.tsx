@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../hooks/useSession'
+import StatusBadge from '../components/StatusBadge'
 
 type Kind = 'need' | 'surplus'
 type Urgency = 'low' | 'medium' | 'urgent'
@@ -44,6 +45,25 @@ interface Group {
 const DEFAULT_POINT = { lat: 12.9716, lng: 77.5946 }
 const RADII = [5, 10, 25]
 
+const CATEGORY_ICONS: Record<string, string> = {
+  food: 'restaurant',
+  rice_grains: 'grain',
+  cooked_food: 'dinner_dining',
+  fruit_veg: 'nutrition',
+  dairy: 'local_drink',
+  clothes: 'checkroom',
+  toys_books: 'toys',
+  school_supplies: 'school',
+  medical_supplies: 'medical_services',
+  hygiene: 'sanitizer',
+  mobility_aids: 'accessible',
+  skills_teaching: 'co_present',
+}
+
+function categoryIcon(slug: string): string {
+  return CATEGORY_ICONS[slug] ?? 'inventory_2'
+}
+
 function Chip(props: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -51,10 +71,10 @@ function Chip(props: { active: boolean; onClick: () => void; children: ReactNode
       aria-pressed={props.active}
       onClick={props.onClick}
       className={
-        'min-h-12 rounded-full border px-4 text-base font-medium ' +
+        'min-h-[52px] rounded-full px-space-md font-label-md text-label-md transition-colors cursor-pointer ' +
         (props.active
-          ? 'border-[#264d3a] bg-[#264d3a] text-white'
-          : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100')
+          ? 'bg-primary-container text-on-primary shadow-sm'
+          : 'bg-surface-container-lowest text-on-surface-variant shadow-sm hover:bg-surface-container')
       }
     >
       {props.children}
@@ -62,14 +82,29 @@ function Chip(props: { active: boolean; onClick: () => void; children: ReactNode
   )
 }
 
-// Amber is used only for urgent, as in the style brief.
+// Tertiary/amber is used only for urgent posts.
 function UrgencyTag({ urgency }: { urgency: Urgency }) {
-  const style =
-    urgency === 'urgent'
-      ? 'border-amber-400 bg-amber-100 text-amber-900'
-      : 'border-stone-300 bg-stone-100 text-stone-700'
-  const label = urgency === 'urgent' ? 'Urgent' : urgency === 'medium' ? 'Medium' : 'Low'
-  return <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${style}`}>{label}</span>
+  if (urgency === 'urgent') {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-3 py-1 font-label-sm text-label-sm text-on-tertiary-fixed">
+        <span className="h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" />
+        Urgent
+      </span>
+    )
+  }
+  if (urgency === 'medium') {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-highest px-3 py-1 font-label-sm text-label-sm text-primary">
+        <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+        Medium
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center rounded-full bg-surface-container-high px-3 py-1 font-label-sm text-label-sm text-on-surface-variant">
+      Low
+    </span>
+  )
 }
 
 function expiryLine(post: NearbyPost): string | null {
@@ -94,25 +129,28 @@ function DevSignIn() {
   }
 
   return (
-    <form onSubmit={signIn} className="mt-4 rounded-xl border border-dashed border-stone-400 p-4">
-      <p className="text-sm font-medium text-stone-600">Dev sign-in (hidden on the live site)</p>
+    <form onSubmit={signIn} className="mt-space-md rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-space-md">
+      <p className="font-label-sm text-label-sm text-on-surface-variant">Dev sign-in (hidden on the live site)</p>
       <input
-        className="mt-2 min-h-12 w-full rounded-lg border border-stone-300 px-3"
+        className="mt-space-sm min-h-[52px] w-full rounded-lg bg-surface-container-lowest px-space-md font-body-md text-body-md text-on-surface placeholder:text-outline shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
         placeholder="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
       <input
-        className="mt-2 min-h-12 w-full rounded-lg border border-stone-300 px-3"
+        className="mt-space-sm min-h-[52px] w-full rounded-lg bg-surface-container-lowest px-space-md font-body-md text-body-md text-on-surface placeholder:text-outline shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
         placeholder="password"
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
-      <button type="submit" className="mt-2 min-h-12 rounded-lg bg-[#264d3a] px-4 font-semibold text-white">
+      <button
+        type="submit"
+        className="mt-space-sm min-h-[52px] w-full rounded-xl bg-primary-container px-space-md font-label-lg text-label-lg text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer"
+      >
         Sign in
       </button>
-      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="mt-space-sm font-body-sm text-body-sm text-error">{error}</p>}
     </form>
   )
 }
@@ -200,40 +238,63 @@ export default function Browse() {
   const topCategories = categories.filter((c) => c.parent_slug === null)
 
   return (
-    <main className="min-h-screen bg-[#f6f2e7] pb-12">
-      <div className="mx-auto max-w-3xl px-4 pt-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium uppercase tracking-wide text-[#264d3a]/70">Verified care homes</p>
-            <h1 className="mt-1 text-3xl font-semibold text-[#264d3a]">Every need deserves a helping hand.</h1>
+    <div className="min-h-screen bg-surface text-on-surface font-body-md text-body-md flex flex-col overflow-x-hidden">
+      <header className="sticky top-0 z-40 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe">
+        <div className="mx-auto flex min-h-16 max-w-[480px] items-center justify-between gap-space-sm px-gutter py-space-xs">
+          <div className="flex items-center gap-space-sm min-w-0">
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary shadow-sm">
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">volunteer_activism</span>
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="font-headline-sm text-headline-sm leading-tight tracking-tight text-primary">CareBridge</span>
+              <span className="font-label-sm text-label-sm leading-none text-on-surface-variant">Verified care homes</span>
+            </div>
           </div>
           {user && (
             <button
               type="button"
               onClick={() => supabase.auth.signOut()}
-              className="min-h-12 shrink-0 rounded-xl border border-stone-300 bg-white px-4 text-sm font-medium text-stone-700"
+              className="min-h-[52px] flex-shrink-0 rounded-xl bg-surface-container-lowest px-space-md font-label-md text-label-md text-on-surface shadow-sm hover:bg-surface-container transition-colors cursor-pointer"
             >
               Sign out
             </button>
           )}
         </div>
-        <p className="mt-2 text-stone-700">
-          Find what nearby homes need and what they have extra. Items only, never money.
-        </p>
-        <p className="mt-1 text-sm text-stone-600">
-          {usingDefault
-            ? 'Location is off, so showing results near central Bengaluru.'
-            : 'Showing results near you.'}
-        </p>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col bg-surface px-gutter pt-space-md pb-space-xl">
+        <div>
+          <h1 className="font-headline-md text-headline-md text-on-surface tracking-tight">
+            Every need deserves a helping hand.
+          </h1>
+          <p className="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">
+            Find what nearby homes need and what they have extra. Items only, never money.
+          </p>
+        </div>
+
+        {/* Location status bar */}
+        <div className="mt-space-md rounded-xl bg-surface-container-low p-space-md shadow-sm">
+          <div className="flex items-center gap-space-sm min-w-0">
+            <span className="material-symbols-outlined flex-shrink-0 text-[20px] text-primary" aria-hidden="true">near_me</span>
+            <div className="flex flex-col min-w-0">
+              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Area</span>
+              <span className="font-label-md text-label-md text-on-surface break-words">
+                {usingDefault
+                  ? 'Location is off, so showing results near central Bengaluru.'
+                  : 'Showing results near you.'}
+              </span>
+            </div>
+          </div>
+        </div>
 
         {sessionLoading ? (
-          <p className="mt-6 text-stone-600">Checking your session...</p>
+          <p className="mt-space-lg font-body-md text-body-md text-on-surface-variant">Checking your session...</p>
         ) : !user ? (
-          <div className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-stone-700">Log in to see what is needed nearby.</p>
+          <div className="mt-space-lg rounded-2xl bg-surface-container-lowest p-space-md shadow-sm">
+            <p className="font-body-md text-body-md text-on-surface-variant">Log in to see what is needed nearby.</p>
             <Link
               to="/login?next=/browse"
-              className="mt-3 inline-flex min-h-12 items-center rounded-xl bg-[#264d3a] px-5 font-semibold text-white"
+              className="mt-space-md inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-primary-container px-space-md font-label-lg text-label-lg text-on-primary shadow-sm hover:bg-primary transition-colors"
             >
               Log in
             </Link>
@@ -241,20 +302,30 @@ export default function Browse() {
           </div>
         ) : (
           <>
-            <section className="mt-5 rounded-2xl bg-white p-4 shadow-sm" aria-label="Filters">
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by home or item, e.g. rice, blankets"
-                className="min-h-12 w-full rounded-xl border border-stone-300 px-4 text-base"
-              />
-              <div className="mt-3 flex flex-wrap gap-2">
+            <section className="mt-space-md flex flex-col gap-space-sm" aria-label="Filters">
+              <div className="relative">
+                <span
+                  className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline"
+                  aria-hidden="true"
+                >
+                  search
+                </span>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by home or item, e.g. rice, blankets"
+                  className="min-h-[52px] w-full rounded-xl bg-surface-container-lowest pl-10 pr-space-md font-body-md text-body-md text-on-surface placeholder:text-outline shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-space-sm">
                 <Chip active={kind === 'both'} onClick={() => setKind('both')}>All</Chip>
                 <Chip active={kind === 'need'} onClick={() => setKind('need')}>Needs</Chip>
                 <Chip active={kind === 'surplus'} onClick={() => setKind('surplus')}>Extra</Chip>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
+
+              <div className="flex flex-wrap gap-space-sm">
                 <Chip active={category === ''} onClick={() => setCategory('')}>Any item</Chip>
                 {topCategories.map((c) => (
                   <Chip key={c.slug} active={category === c.slug} onClick={() => setCategory(c.slug)}>
@@ -262,7 +333,8 @@ export default function Browse() {
                   </Chip>
                 ))}
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
+
+              <div className="flex flex-wrap gap-space-sm">
                 {RADII.map((r) => (
                   <Chip key={r} active={radius === r} onClick={() => setRadius(r)}>
                     {r} km
@@ -271,16 +343,18 @@ export default function Browse() {
               </div>
             </section>
 
-            <section className="mt-6 space-y-4" aria-live="polite">
-              {loading && <p className="text-stone-600">Loading...</p>}
+            <section className="mt-space-lg flex flex-col gap-space-md" aria-live="polite">
+              {loading && (
+                <p className="font-body-md text-body-md text-on-surface-variant">Loading...</p>
+              )}
 
               {error && (
-                <div className="rounded-xl border border-red-300 bg-red-50 p-4">
-                  <p className="text-red-800">Could not load posts: {error}</p>
+                <div className="rounded-2xl bg-error-container p-space-md text-on-error-container shadow-sm">
+                  <p className="font-body-md text-body-md">Could not load posts: {error}</p>
                   <button
                     type="button"
                     onClick={() => setReload((n) => n + 1)}
-                    className="mt-2 min-h-12 rounded-lg bg-[#264d3a] px-4 font-semibold text-white"
+                    className="mt-space-sm min-h-[52px] w-full rounded-xl bg-primary-container px-space-md font-label-lg text-label-lg text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer"
                   >
                     Try again
                   </button>
@@ -288,49 +362,90 @@ export default function Browse() {
               )}
 
               {!loading && !error && groups.length === 0 && (
-                <p className="rounded-2xl border border-stone-200 bg-white p-6 text-center text-stone-700">
-                  Nothing needed nearby right now.
-                </p>
+                <div className="flex flex-col items-center rounded-2xl bg-surface-container-lowest p-space-xl text-center shadow-sm">
+                  <div className="mb-space-md flex h-16 w-16 items-center justify-center rounded-full bg-surface-container text-primary">
+                    <span className="material-symbols-outlined text-[36px]" aria-hidden="true">task_alt</span>
+                  </div>
+                  <p className="font-headline-sm text-headline-sm text-on-surface">
+                    Nothing needed nearby right now.
+                  </p>
+                </div>
               )}
 
               {!error &&
                 groups.map((g) => (
-                  <article key={g.id} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-semibold text-stone-900">{g.name}</h2>
-                      <span className="rounded-full border border-[#264d3a]/30 bg-[#e3ece4] px-3 py-0.5 text-sm font-medium text-[#264d3a]">
-                        Verified
+                  <article
+                    key={g.id}
+                    className="flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-sm"
+                  >
+                    <div className="flex items-start justify-between gap-space-sm">
+                      <div className="flex items-start gap-space-sm min-w-0">
+                        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-secondary-container text-on-secondary-container">
+                          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                            {g.type === 'orphanage' ? 'child_care' : 'elderly'}
+                          </span>
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h2 className="font-label-lg text-label-lg text-on-surface break-words">{g.name}</h2>
+                            <StatusBadge status="verified_docs" />
+                          </div>
+                          <span className="mt-0.5 font-label-sm text-label-sm text-on-surface-variant">
+                            {g.type === 'orphanage' ? "Children's home" : 'Senior care'}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-surface-container px-2.5 py-1 font-label-sm text-label-sm text-primary">
+                        <span className="material-symbols-outlined text-[14px]" aria-hidden="true">pin_drop</span>
+                        {g.distance} km away
                       </span>
-                      <span className="rounded-full border border-stone-300 px-3 py-0.5 text-sm text-stone-700">
-                        {g.type === 'orphanage' ? "Children's home" : 'Senior care'}
-                      </span>
-                      <span className="ml-auto text-sm text-stone-600">{g.distance} km away</span>
                     </div>
 
-                    <ul className="mt-3 divide-y divide-stone-200">
+                    <ul className="divide-y divide-outline-variant/40">
                       {g.posts.map((p) => {
                         const expiry = expiryLine(p)
                         return (
-                          <li key={p.post_id} className="flex flex-wrap items-center gap-3 py-3">
-                            <div className="min-w-0 flex-1">
-                              <p className="text-stone-900">
-                                <span className="font-medium">{p.kind === 'need' ? 'Needs: ' : 'Has extra: '}</span>
-                                {p.item}, {p.remaining_quantity} {p.unit}
-{p.remaining_quantity < p.quantity && (
-  <span className="text-stone-500"> (of {p.quantity})</span>
-)}
-                              </p>
-                              <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
-                                <UrgencyTag urgency={p.urgency} />
-                                {expiry && <span>{expiry}</span>}
+                          <li key={p.post_id} className="flex flex-col gap-space-sm py-space-md first:pt-0 last:pb-0">
+                            <div className="flex items-start gap-space-sm">
+                              <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary">
+                                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                                  {categoryIcon(p.category)}
+                                </span>
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <span className="font-label-sm text-label-sm text-on-surface-variant">
+                                  {p.kind === 'need' ? 'Needs:' : 'Has extra:'}
+                                </span>
+                                <h3 className="font-title-md text-title-md text-on-surface leading-snug break-words">
+                                  {p.item}
+                                </h3>
+                                <p className="mt-0.5 font-label-md text-label-md text-primary">
+                                  {p.remaining_quantity} {p.unit}
+                                  {p.remaining_quantity < p.quantity && (
+                                    <span className="font-body-sm text-body-sm text-on-surface-variant"> (of {p.quantity})</span>
+                                  )}
+                                </p>
+                                <div className="mt-space-sm flex flex-wrap items-center gap-space-sm">
+                                  <UrgencyTag urgency={p.urgency} />
+                                  {expiry && (
+                                    <span className="font-body-sm text-body-sm text-on-surface-variant">{expiry}</span>
+                                  )}
+                                </div>
                               </div>
                             </div>
                             {p.kind === 'need' && (
                               <Link
-                                to={`/pledge/new?post=${p.post_id}`}
-                                className="inline-flex min-h-12 items-center rounded-xl bg-[#264d3a] px-4 text-base font-semibold text-white hover:bg-[#1e3d2e]"
+                                to={`/pledge/new?post=${p.post_id}&left=${p.remaining_quantity}&home=${encodeURIComponent(p.institution_name)}`}
+                                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-space-md font-label-lg text-label-lg text-on-primary shadow-sm hover:bg-primary active:scale-[0.98] transition-all"
                               >
-                                I can give this
+                                <span
+                                  className="material-symbols-outlined text-[20px]"
+                                  style={{ fontVariationSettings: "'FILL' 1" }}
+                                  aria-hidden="true"
+                                >
+                                  volunteer_activism
+                                </span>
+                                <span>I can give this</span>
                               </Link>
                             )}
                           </li>
@@ -342,7 +457,7 @@ export default function Browse() {
             </section>
           </>
         )}
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }
