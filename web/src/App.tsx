@@ -9,10 +9,12 @@ import Post from './pages/Post'
 import Register from './pages/Register'
 import Welcome from './pages/Welcome'
 import Waiting from './pages/Waiting'
+import NavBar from './components/NavBar'
 
 export default function App() {
   return (
     <BrowserRouter>
+      <div className="pb-24">
       <Routes>
         <Route path="/waiting" element={<Waiting />} />
         <Route path="/" element={<Welcome />} />
@@ -25,6 +27,8 @@ export default function App() {
         <Route path="/matches" element={<Matches />} />
         <Route path="/admin" element={<Admin />} />
       </Routes>
+      </div>
+      <NavBar />
     </BrowserRouter>
   )
 }
