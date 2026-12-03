@@ -71,7 +71,7 @@ function Chip(props: { active: boolean; onClick: () => void; children: ReactNode
       aria-pressed={props.active}
       onClick={props.onClick}
       className={
-        'min-h-[52px] rounded-full px-space-md font-label-md text-label-md transition-colors cursor-pointer ' +
+        'min-h-[44px] shrink-0 rounded-full px-3.5 py-2 font-label-md text-label-md transition-colors cursor-pointer ' +
         (props.active
           ? 'bg-primary-container text-on-primary shadow-sm'
           : 'bg-surface-container-lowest text-on-surface-variant shadow-sm hover:bg-surface-container')
@@ -160,7 +160,7 @@ export default function Browse() {
 
   const [point, setPoint] = useState(DEFAULT_POINT)
   const [usingDefault, setUsingDefault] = useState(false)
-  const [kind, setKind] = useState<KindFilter>('both')
+  const [kind, setKind] = useState<KindFilter>('need')
   const [category, setCategory] = useState('')
   const [radius, setRadius] = useState(10)
   const [search, setSearch] = useState('')
@@ -302,30 +302,54 @@ export default function Browse() {
           </div>
         ) : (
           <>
-            <section className="mt-space-md flex flex-col gap-space-sm" aria-label="Filters">
-              <div className="relative">
-                <span
-                  className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline"
-                  aria-hidden="true"
-                >
-                  search
-                </span>
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by home or item, e.g. rice, blankets"
-                  className="min-h-[52px] w-full rounded-xl bg-surface-container-lowest pl-10 pr-space-md font-body-md text-body-md text-on-surface placeholder:text-outline shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
+            <section className="mt-space-md flex min-w-0 flex-col gap-space-sm" aria-label="Filters">
+              <div className="flex items-center gap-space-sm">
+                <div className="relative min-w-0 flex-1">
+                  <span
+                    className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline"
+                    aria-hidden="true"
+                  >
+                    search
+                  </span>
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by home or item, e.g. rice, blankets"
+                    className="min-h-[52px] w-full rounded-xl bg-surface-container-lowest pl-10 pr-space-md font-body-md text-body-md text-on-surface placeholder:text-outline shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+                <div className="flex flex-shrink-0 items-center rounded-xl bg-surface-container p-1 shadow-sm">
+                  <button
+                    type="button"
+                    aria-pressed={kind === 'need'}
+                    onClick={() => setKind('need')}
+                    className={
+                      'min-h-[44px] rounded-lg px-3 font-label-sm text-label-sm transition-all cursor-pointer ' +
+                      (kind === 'need'
+                        ? 'bg-surface-container-lowest text-primary shadow-sm'
+                        : 'text-on-surface-variant hover:text-on-surface')
+                    }
+                  >
+                    Needs
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={kind === 'surplus'}
+                    onClick={() => setKind('surplus')}
+                    className={
+                      'min-h-[44px] rounded-lg px-3 font-label-sm text-label-sm transition-all cursor-pointer ' +
+                      (kind === 'surplus'
+                        ? 'bg-surface-container-lowest text-primary shadow-sm'
+                        : 'text-on-surface-variant hover:text-on-surface')
+                    }
+                  >
+                    Extra
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-space-sm">
-                <Chip active={kind === 'both'} onClick={() => setKind('both')}>All</Chip>
-                <Chip active={kind === 'need'} onClick={() => setKind('need')}>Needs</Chip>
-                <Chip active={kind === 'surplus'} onClick={() => setKind('surplus')}>Extra</Chip>
-              </div>
-
-              <div className="flex flex-wrap gap-space-sm">
+              <div className="flex gap-space-sm overflow-x-auto pb-1 -mx-gutter px-gutter [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <Chip active={category === ''} onClick={() => setCategory('')}>Any item</Chip>
                 {topCategories.map((c) => (
                   <Chip key={c.slug} active={category === c.slug} onClick={() => setCategory(c.slug)}>
@@ -334,7 +358,7 @@ export default function Browse() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap gap-space-sm">
+              <div className="flex gap-space-sm overflow-x-auto pb-1 -mx-gutter px-gutter [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {RADII.map((r) => (
                   <Chip key={r} active={radius === r} onClick={() => setRadius(r)}>
                     {r} km
