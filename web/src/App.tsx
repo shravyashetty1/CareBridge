@@ -3,7 +3,9 @@ import Browse from './pages/Browse'
 import Login from './pages/Login'
 import Matches from './pages/Matches'
 import MyPosts from './pages/MyPosts'
-import Pledge from './pages/Pledge'
+import PledgeNew from './pages/PledgeNew'
+import PledgeStatus from './pages/PledgeStatus'
+import MyPledges from './pages/MyPledges'
 import Post from './pages/Post'
 import Register from './pages/Register'
 import Welcome from './pages/Welcome'
@@ -23,7 +25,9 @@ export default function App() {
         <Route path="/post" element={<Post />} />
         <Route path="/my-posts" element={<MyPosts />} />
         <Route path="/browse" element={<Browse />} />
-        <Route path="/pledge/:id" element={<Pledge />} />
+        <Route path="/pledge/new" element={<PledgeNew />} />
+        <Route path="/pledge/:id" element={<PledgeStatus />} />
+        <Route path="/my-pledges" element={<MyPledges />} />
         <Route path="/matches" element={<Matches />} />
         <Route path="/admin" element={<AdminQueue />} />
       </Routes>
