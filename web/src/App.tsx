@@ -1,5 +1,4 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import Admin from './pages/Admin'
 import Browse from './pages/Browse'
 import Login from './pages/Login'
 import Matches from './pages/Matches'
@@ -10,6 +9,7 @@ import Register from './pages/Register'
 import Welcome from './pages/Welcome'
 import Waiting from './pages/Waiting'
 import NavBar from './components/NavBar'
+import AdminQueue from './pages/AdminQueue'
 
 export default function App() {
   return (
@@ -25,7 +25,7 @@ export default function App() {
         <Route path="/browse" element={<Browse />} />
         <Route path="/pledge/:id" element={<Pledge />} />
         <Route path="/matches" element={<Matches />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin" element={<AdminQueue />} />
       </Routes>
       </div>
       <NavBar />

@@ -63,6 +63,7 @@ export default function Register() {
 
   // Documents
   const [docs, setDocs] = useState<RequiredDoc[]>([])
+  const [docsError, setDocsError] = useState(false)
   const [files, setFiles] = useState<Record<string, File>>({})
   const [uploaded, setUploaded] = useState<Record<string, boolean>>({})
 
@@ -106,8 +107,9 @@ export default function Register() {
       .order('sort_order')
       .then(({ data, error }) => {
         if (cancelled) return
-        if (error) setError('Could not load the document list. Please refresh the page.')
-        else setDocs((data ?? []) as RequiredDoc[])
+        const list = (data ?? []) as RequiredDoc[]
+        setDocsError(!!error || list.length === 0)
+        setDocs(list)
       })
     return () => { cancelled = true }
   }, [homeType])
@@ -166,6 +168,7 @@ export default function Register() {
     if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return 'Those coordinates are not valid.'
     if (contactPerson.trim().length < 2) return 'Please enter the caretaker or administrator name.'
     if (!PHONE_RE.test(phone.trim())) return 'Please enter a valid phone number (digits, spaces, - and an optional +).'
+    if (docsError || docs.length === 0) return 'The document list did not load, so registration cannot be completed. Please refresh the page.'
     const missing = docs.filter((d) => d.required && !files[d.doc_type])
     if (missing.length) return `Please upload: ${missing.map((d) => d.label).join(', ')}.`
     return null
@@ -461,6 +464,11 @@ export default function Register() {
               </div>
 
               <div className="flex flex-col gap-space-sm">
+                {docsError && (
+                  <p role="alert" className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm">
+                    The document list could not be loaded. Please refresh the page. If this keeps happening, tell the CareBridge team.
+                  </p>
+                )}
                 {docs.map((doc, i) => {
                   const file = files[doc.doc_type]
                   return (
