@@ -14,7 +14,7 @@ Filters (return None): categories differ | quantity <= 0 | surplus has hours_lef
 Non-perishable: drop E, divide w_c, w_d, w_u by (w_c + w_d + w_u).
 
 Parameters (defaults): w_c=0.4, w_d=0.2, w_u=0.2, w_e=0.2, d_max_km=25,
-horizon_hours=168, min_delivery_hours=4 (ASSUMPTION, to be approved Thursday),
+horizon_hours=168, min_delivery_hours=4 (confirmed by the team on 4 Dec),
 same_parent_fit=0.5.
 
 Test vectors: sim/scoring_test_vectors.json. Tolerance 1e-6. Any other
