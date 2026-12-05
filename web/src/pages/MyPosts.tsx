@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { formatQty, formatQtyUnit } from '../lib/formatQty'
 import StatusBadge from '../components/StatusBadge'
 
 // Class names copied from Stitch's my_posts/code.html (our theme.css defines them).
@@ -237,14 +238,14 @@ export default function MyPosts() {
                       <div className={cls.meta}>
                         <div className={cls.metaRow}>
                           <span className={`material-symbols-outlined text-[18px] ${iconColor}`}>inventory_2</span>
-                          <span className={cls.metaMain}>{p.quantity} {p.unit}</span>
+                          <span className={cls.metaMain}>{formatQtyUnit(p.quantity, p.unit)}</span>
                         </div>
                         <div className={cls.metaRow}>
                           <span className={`material-symbols-outlined text-[18px] ${iconColor}`}>
                             {isNeed ? 'download_done' : 'volunteer_activism'}
                           </span>
                           <span className={cls.metaSub}>
-                            {isNeed ? 'Received' : 'Given'} so far: {done ?? 0} of {p.quantity} {p.unit}
+                            {isNeed ? 'Received' : 'Given'} so far: {formatQty(done ?? 0)} of {formatQtyUnit(p.quantity, p.unit)}
                           </span>
                         </div>
                         <div className={cls.metaRow}>
@@ -264,7 +265,7 @@ export default function MyPosts() {
                         {myPledges.map((pl) => (
                           <div key={pl.id} className="flex flex-col gap-2">
                             <div className={cls.pledgeHead}>
-                              <p className={cls.pledgeText}>{pl.pledger_name} · {pl.quantity} {pl.need_unit}</p>
+                              <p className={cls.pledgeText}>{pl.pledger_name} · {formatQtyUnit(pl.quantity, pl.need_unit)}</p>
                               <StatusBadge status={pl.status} />
                             </div>
                             {pl.status === 'delivered' && (
