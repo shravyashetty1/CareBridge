@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { formatQtyUnit } from '../lib/formatQty'
 import StatusBadge from '../components/StatusBadge'
 
 type MatchRow = {
@@ -38,12 +39,6 @@ function friendlyError(message?: string | null): string {
     return 'Your session expired. Please sign in again.'
   }
   return message
-}
-
-function formatQty(value: number): string {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return '0'
-  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)))
 }
 
 export default function Matches() {
@@ -97,7 +92,12 @@ export default function Matches() {
     }
   }, [navigate, loadMatches])
 
+  function unitsMatch(m: MatchRow): boolean {
+    return m.surplus_unit.trim().toLowerCase() === m.need_unit.trim().toLowerCase()
+  }
+
   function maxWhole(m: MatchRow): number {
+    if (!unitsMatch(m)) return 0
     return Math.floor(Math.min(Number(m.surplus_available), Number(m.need_remaining)))
   }
 
@@ -176,14 +176,23 @@ export default function Matches() {
     const myLabel = isGiver ? 'Your surplus' : 'Your need'
     const myItem = isGiver ? m.surplus_item : m.need_item
     const mySub = isGiver
-      ? `${formatQty(m.surplus_available)} ${m.surplus_unit} available`
-      : `${formatQty(m.need_remaining)} ${m.need_unit} needed`
+      ? `${formatQtyUnit(m.surplus_available, m.surplus_unit)} available`
+      : `${formatQtyUnit(m.need_remaining, m.need_unit)} needed`
 
     const theirLabel = isGiver ? 'Their need:' : 'Their surplus:'
     const theirItem = isGiver ? m.need_item : m.surplus_item
     const theirSub = isGiver
-      ? `${formatQty(m.need_remaining)} ${m.need_unit} needed`
-      : `${formatQty(m.surplus_available)} ${m.surplus_unit} available`
+      ? `${formatQtyUnit(m.need_remaining, m.need_unit)} needed`
+      : `${formatQtyUnit(m.surplus_available, m.surplus_unit)} available`
+
+    const unitsSame = unitsMatch(m)
+    const isSubstitute = m.surplus_item.trim().toLowerCase() !== m.need_item.trim().toLowerCase()
+    const urgencyBadge =
+      m.need_urgency === 'urgent' ? (
+        <span className="bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm px-2 py-0.5 rounded-full">
+          Urgent
+        </span>
+      ) : null
 
     const maxQty = maxWhole(m)
     const qty = getQty(m)
@@ -202,9 +211,12 @@ export default function Matches() {
             <span className="text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wide">
               {myLabel}
             </span>
-            <h3 className="font-title-md text-title-md text-on-surface font-semibold break-words">
-              {myItem}
-            </h3>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-title-md text-title-md text-on-surface font-semibold break-words">
+                {myItem}
+              </h3>
+              {!isGiver && urgencyBadge}
+            </div>
             <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
               {mySub}
             </p>
@@ -250,15 +262,18 @@ export default function Matches() {
               <span className="font-label-sm text-label-sm text-on-surface-variant">
                 {theirLabel}
               </span>
-              {m.need_urgency === 'urgent' && (
-                <span className="bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm px-2 py-0.5 rounded-full">
-                  Urgent
+              {isGiver && urgencyBadge}
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="font-body-md text-body-md text-on-surface font-medium break-words">
+                {theirItem} · {theirSub}
+              </p>
+              {isSubstitute && (
+                <span className="bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-full">
+                  Substitute
                 </span>
               )}
             </div>
-            <p className="font-body-md text-body-md text-on-surface font-medium break-words">
-              {theirItem} · {theirSub}
-            </p>
           </div>
         </div>
 
@@ -289,7 +304,11 @@ export default function Matches() {
         {/* Giver actions when suggested */}
         {isGiver && m.status === 'suggested' && (
           <div className="flex flex-col gap-2.5 pt-1">
-            {maxQty < 1 ? (
+            {!unitsSame ? (
+              <p className="p-3 rounded-xl bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm">
+                Units differ, so this can&apos;t be matched
+              </p>
+            ) : maxQty < 1 ? (
               <p className="p-3 rounded-xl bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm">
                 Not enough left to accept.
               </p>
@@ -301,7 +320,7 @@ export default function Matches() {
                       Quantity to give
                     </span>
                     <span className="font-label-sm text-label-sm text-on-surface-variant">
-                      1 to {maxQty} {m.surplus_unit}
+                      1 to {formatQtyUnit(maxQty, m.surplus_unit)}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
