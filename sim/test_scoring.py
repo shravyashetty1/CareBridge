@@ -1,21 +1,23 @@
-"""pytest tests for scoring.py. Run from the sim folder with:  pytest -v"""
-from datetime import datetime, timedelta
+"""pytest tests for scoring.py (v2). Run from the sim folder with:  pytest -v"""
+import json
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from scoring import Need, ScoringParams, Surplus, score
+from scoring import (WORDS_FILE, Need, ScoringParams, Surplus, category_fit,
+                     item_key, same_item, score)
 
-NOW = datetime(2026, 11, 6, 12, 0, 0)  # fixed time so tests never change
+NOW = datetime(2026, 11, 6, 12, 0, 0, tzinfo=timezone.utc)  # fixed time so tests never change
 
 
 # ---- small helpers so each test is short ---------------------------------
-def make_need(category="food", sub="rice", qty=10, urgency="medium"):
-    return Need(category, sub, qty, urgency)
+def make_need(category="food", sub="rice", qty=10, urgency="medium", item=None, unit="kg"):
+    return Need(category, sub, qty, urgency, sub if item is None else item, unit)
 
 
-def make_surplus(category="food", sub="rice", qty=10, hours=None):
+def make_surplus(category="food", sub="rice", qty=10, hours=None, item=None, unit="kg"):
     expires = None if hours is None else NOW + timedelta(hours=hours)
-    return Surplus(category, sub, qty, expires)
+    return Surplus(category, sub, qty, expires, sub if item is None else item, unit)
 
 
 # ---- hand-calculated checks (anchor the formula to real arithmetic) -------
@@ -27,11 +29,18 @@ def test_perishable_hand_calculated():
     assert result == pytest.approx(89.142857, abs=1e-4)
 
 
-def test_non_perishable_hand_calculated():
-    # Same parent (C=0.5), 5 km (D=0.8), urgent (U=1). Weights 0.5/0.25/0.25
+def test_non_perishable_same_parent_hand_calculated():
+    # Same parent only (C=0.25), 5 km (D=0.8), urgent (U=1). Weights 0.5/0.25/0.25
     n = make_need("clothes", "blanket", urgency="urgent")
     s = make_surplus("clothes", "jacket")
-    assert score(n, s, 5, NOW) == pytest.approx(70.0)
+    assert score(n, s, 5, NOW) == pytest.approx(57.5)
+
+
+def test_substitute_hand_calculated():
+    # Same subcategory, different item (C=0.5), 5 km (D=0.8), medium (U=0.6)
+    n = make_need("food", "rice_grains", item="wheat flour")
+    s = make_surplus("food", "rice_grains", item="rice")
+    assert score(n, s, 5, NOW) == pytest.approx(60.0)
 
 
 # ---- ranking rules from the runbook ---------------------------------------
@@ -53,10 +62,12 @@ def test_urgent_need_beats_low_need():
     assert urgent > low
 
 
-def test_same_subcategory_beats_same_parent():
-    exact = score(make_need(sub="rice"), make_surplus(sub="rice"), 5, NOW)
-    parent = score(make_need(sub="rice"), make_surplus(sub="vegetables"), 5, NOW)
-    assert exact > parent
+def test_same_item_beats_substitute_beats_same_parent():
+    n = make_need("food", "rice_grains", item="wheat flour")
+    same = score(n, make_surplus("food", "rice_grains", item="atta"), 5, NOW)
+    substitute = score(n, make_surplus("food", "rice_grains", item="rice"), 5, NOW)
+    parent = score(n, make_surplus("food", "fruit_veg", item="apples"), 5, NOW)
+    assert same > substitute > parent
 
 
 # ---- filters (must return None) -------------------------------------------
@@ -69,8 +80,12 @@ def test_already_expired_returns_none():
 
 
 def test_expires_before_delivery_possible_returns_none():
-    # 2 hours left but delivery needs at least 4 hours (default assumption)
+    # 2 hours left but delivery needs at least 4 hours
     assert score(make_need(), make_surplus(hours=2), 5, NOW) is None
+
+
+def test_exactly_min_delivery_hours_is_still_allowed():
+    assert score(make_need(), make_surplus(hours=4), 5, NOW) is not None
 
 
 def test_zero_surplus_quantity_returns_none():
@@ -81,11 +96,71 @@ def test_zero_need_quantity_returns_none():
     assert score(make_need(qty=0), make_surplus(hours=48), 5, NOW) is None
 
 
+def test_different_units_return_none():
+    n = make_need("food", "rice_grains", item="wheat flour", unit="kg")
+    s = make_surplus("food", "rice_grains", item="packed biscuits", unit="packets")
+    assert score(n, s, 5, NOW) is None
+
+
+# ---- item names: cleaning, synonyms, same item ------------------------------
+def test_item_key_removes_brand_digits_and_units():
+    assert item_key("Aashirvaad atta 5kg") == ("wheat", "flour")
+
+
+def test_synonym_makes_the_same_item():
+    assert same_item("wheat flour", "Aashirvaad atta 5kg")
+
+
+def test_different_items_are_not_the_same():
+    assert not same_item("wheat flour", "rice")
+
+
+def test_shared_main_word_is_the_same_item():
+    assert same_item("soap bars", "bath soap")
+
+
+def test_stop_words_only_differ_is_the_same_item():
+    assert same_item("rice 5 kg bag", "rice")
+
+
+def test_describing_words_do_not_make_items_equal():
+    assert same_item("packed biscuits", "biscuits")
+    assert not same_item("packed biscuits", "packed rice")
+
+
+def test_blank_names_count_as_the_same_item():
+    # keeps the old behaviour for simulation data that has no item names
+    assert same_item("", "")
+
+
+def test_category_fit_three_levels():
+    p = ScoringParams()
+    n = make_need("food", "rice_grains", item="wheat flour")
+    assert category_fit(n, make_surplus("food", "rice_grains", item="atta"), p) == 1.0
+    assert category_fit(n, make_surplus("food", "rice_grains", item="rice"), p) == 0.5
+    assert category_fit(n, make_surplus("food", "fruit_veg", item="apples"), p) == 0.25
+    assert category_fit(n, make_surplus("clothes", "jacket"), p) is None
+
+
+def test_old_style_objects_without_item_and_unit_still_work():
+    # the simulation builds Need(category, sub, qty, urgency) with no item or unit
+    n = Need("food", "rice", 10, "medium")
+    s = Surplus("food", "rice", 10)
+    assert score(n, s, 0, NOW) is not None
+
+
+def test_word_file_has_the_two_lists():
+    with open(WORDS_FILE, encoding="utf-8") as f:
+        words = json.load(f)
+    assert isinstance(words["stop_words"], list) and len(words["stop_words"]) > 10
+    assert isinstance(words["synonyms"], dict) and len(words["synonyms"]) > 10
+
+
 # ---- non-perishable and edge cases ------------------------------------------
 def test_non_perishable_is_not_penalised():
     n = make_need("mobility_aids", "wheelchair", urgency="urgent")
     s = make_surplus("mobility_aids", "wheelchair")  # no expiry date
-    # perfect category, 0 km, urgent -> every factor is 1.0 -> 100
+    # same item, 0 km, urgent -> every factor is 1.0 -> 100
     assert score(n, s, 0, NOW) == pytest.approx(100.0)
 
 
