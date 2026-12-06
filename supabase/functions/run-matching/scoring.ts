@@ -1,11 +1,22 @@
 // supabase/functions/run-matching/scoring.ts
-// CareBridge scoring v1: a line-by-line TypeScript copy of Shalini's sim/scoring.py.
-// It must give the same score as the Python version for every case in
-// sim/scoring_test_vectors.json (checked by scoring.check.ts).
+// CareBridge scoring v2 (item-aware): a line-by-line TypeScript copy of
+// Shalini's sim/scoring.py. It must give the same score as the Python version
+// for every case in sim/scoring_test_vectors_v2.json (checked by scoring.check.ts).
+//
+// What v2 adds to v1:
+//   * Need and Surplus carry the typed item name and the unit.
+//   * Different units -> filtered out (kg is never matched with packets).
+//   * Category fit has three levels: same item 1.0, substitute 0.5, same parent only 0.25.
+//
+// The word lists live in item_words.json: an exact copy of sim/item_words.json
+// (a deployed function can't read the sim folder). scoring.check.ts fails if
+// the two copies ever differ.
 //
 // A (need, surplus) pair is first FILTERED by hard rules, then SCORED 0-100.
 // Every number you might want to tune lives in ScoringParams, not in the code.
 // No database, no network: safe to import anywhere.
+
+import words from './item_words.json' with { type: 'json' }
 
 export type Urgency = 'low' | 'medium' | 'urgent'
 
@@ -21,6 +32,7 @@ export interface ScoringParams {
   horizon_hours: number // expiry horizon (7 days)
   min_delivery_hours: number // surplus expiring sooner than this is never suggested
   same_parent_fit: number // C when only the parent category matches
+  substitute_fit: number // C for the same subcategory but a different item
 }
 
 // Same defaults as sim/scoring.py (ScoringParams)
@@ -32,7 +44,8 @@ export const DEFAULT_PARAMS: ScoringParams = {
   d_max_km: 25,
   horizon_hours: 168,
   min_delivery_hours: 4,
-  same_parent_fit: 0.5,
+  same_parent_fit: 0.25,
+  substitute_fit: 0.5,
 }
 
 export interface Need {
@@ -40,6 +53,8 @@ export interface Need {
   subcategory: string // e.g. "rice"
   quantity: number
   urgency: string // "low" | "medium" | "urgent"
+  item?: string // the typed name, e.g. "Wheat flour" (empty = not known)
+  unit?: string // e.g. "kg"
 }
 
 export interface Surplus {
@@ -47,13 +62,51 @@ export interface Surplus {
   subcategory: string
   quantity: number
   expires_at: Date | null // null means non-perishable
+  item?: string
+  unit?: string
+}
+
+// ---- word lists (shared with the simulation) ------------------------------
+const STOP_WORDS = new Set<string>(words.stop_words) // units, brands, describing words
+const SYNONYMS: Record<string, string> = words.synonyms // word -> its standard word(s)
+
+/**
+ * Clean an item name into its words:
+ * lowercase -> keep letter runs only (drops digits and punctuation) ->
+ * drop stop words -> replace synonyms by their standard words.
+ * 'Aashirvaad atta 5kg' -> ['wheat', 'flour']
+ */
+export function itemKey(name: string): string[] {
+  const runs = name.toLowerCase().match(/[a-z]+/g) ?? []
+  const cleaned: string[] = []
+  for (const w of runs) {
+    if (STOP_WORDS.has(w)) continue
+    const std = Object.prototype.hasOwnProperty.call(SYNONYMS, w) ? SYNONYMS[w] : w
+    cleaned.push(...std.split(/\s+/).filter(Boolean))
+  }
+  return cleaned
+}
+
+/**
+ * True if the cleaned names share at least one word. If a name cleans down to
+ * nothing, compare the raw names instead (two blank names count as the same).
+ */
+export function sameItem(a: string, b: string): boolean {
+  const ka = new Set(itemKey(a))
+  const kb = new Set(itemKey(b))
+  if (ka.size === 0 || kb.size === 0) return a.trim().toLowerCase() === b.trim().toLowerCase()
+  for (const w of ka) if (kb.has(w)) return true
+  return false
 }
 
 /** Factor C. Returns null if the categories are incompatible. */
 export function categoryFit(need: Need, surplus: Surplus, params: ScoringParams): number | null {
   if (need.category !== surplus.category) return null
-  if (need.subcategory === surplus.subcategory) return 1.0
-  return params.same_parent_fit
+  if (need.subcategory === surplus.subcategory) {
+    if (sameItem(need.item ?? '', surplus.item ?? '')) return 1.0 // same item
+    return params.substitute_fit // substitute: same subcategory, other item
+  }
+  return params.same_parent_fit // same parent only
 }
 
 /** Factor D: 1.0 at 0 km, falling to 0 at d_max_km (never below 0). */
@@ -83,6 +136,8 @@ export function score(
 ): number | null {
   // ---- Step 1: hard filters ---------------------------------------------
   if (need.quantity <= 0 || surplus.quantity <= 0) return null
+
+  if ((need.unit ?? '') !== (surplus.unit ?? '')) return null // v2: kg is never matched with packets
 
   const c = categoryFit(need, surplus, params)
   if (c === null) return null

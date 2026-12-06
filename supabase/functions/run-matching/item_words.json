@@ -1,0 +1,33 @@
+{
+  "stop_words": [
+    "kg", "kgs", "g", "gm", "gms", "grams", "litre", "litres", "l", "ml",
+    "packet", "packets", "pack", "packs", "pcs", "pc", "piece", "pieces",
+    "box", "boxes", "bag", "bags", "set", "sets", "pair", "pairs",
+    "aashirvaad", "fortune", "tata", "amul",
+    "packed", "fresh", "new", "used", "good", "quality",
+    "cotton", "woolen", "winter", "warm", "soft", "clean", "sanitized"
+  ],
+  "synonyms": {
+    "atta": "wheat flour",
+    "chawal": "rice",
+    "dal": "pulses",
+    "lentils": "pulses",
+    "doodh": "milk",
+    "biscuit": "biscuits",
+    "soaps": "soap",
+    "blanket": "blankets",
+    "bedsheet": "bedsheets",
+    "uniform": "uniforms",
+    "notebook": "notebooks",
+    "storybook": "storybooks",
+    "mask": "masks",
+    "diaper": "diapers",
+    "pad": "pads",
+    "wheelchair": "wheelchairs",
+    "walker": "walkers",
+    "thermometer": "thermometers",
+    "game": "games",
+    "stick": "sticks",
+    "meal": "meals"
+  }
+}
