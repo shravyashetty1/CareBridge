@@ -369,3 +369,5 @@ Registration flow for the frontend:
 | Contact person name | `p_contact_person` |
 | Contact phone | `p_phone` |
 | Document uploads | Storage + `institution_documents` (steps 3–4 above) |
+### Automatic expiry (012)
+A scheduled job (`pg_cron`, every 15 minutes) runs `expire_posts()`, which sets `open` and `draft` posts whose `expires_at` has passed to `expired`. This covers perishable surplus and needs whose "needed by" date has passed. Matched and closed posts are not touched, and pledges already in progress carry on as normal. The app can't call `expire_posts()` and can't reopen an expired post: to offer the item again, the home creates a new post. Browse, matching and pledging already ignored expired posts before 012; now My posts shows them as **Expired** too.
