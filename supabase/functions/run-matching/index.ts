@@ -1,5 +1,5 @@
 // supabase/functions/run-matching/index.ts
-// The CareBridge matching engine (greedy, scoring v1).
+// The CareBridge matching engine (greedy, scoring v2: item-aware).
 //
 // Called by the admin page's "Run matching" button:
 //   supabase.functions.invoke('run-matching')
@@ -8,7 +8,7 @@
 //   1. Make sure the caller is an admin (otherwise 403).
 //   2. Read every open need and surplus of verified homes (matching_input).
 //   3. Score every surplus x need pair from two different homes in the same
-//      category family, with Shalini's scoring v1 (scoring.ts).
+//      category family and the same unit, with Shalini's scoring v2 (scoring.ts).
 //   4. Greedy: best score first, as long as both posts still have quantity left.
 //   5. Save the chosen pairs as suggestions (save_matches), which skips pairs
 //      that already exist.
@@ -17,7 +17,7 @@
 // provided by Supabase to every Edge Function. Never write a key in this file.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { DEFAULT_PARAMS, haversineKm, score } from './scoring.ts'
+import { DEFAULT_PARAMS, haversineKm, sameItem, score } from './scoring.ts'
 
 // The browser calls this function from our site, so it must allow CORS.
 const corsHeaders = {
@@ -63,7 +63,7 @@ const parentOf = (r: InputRow) => r.parent_category ?? r.category
 // "2 days", "5 hours": how long until a surplus expires, in plain words.
 function timeLeft(expiresAt: string, now: Date): string {
   const hours = (new Date(expiresAt).getTime() - now.getTime()) / 3_600_000
-  if (hours < 48) {
+  if (hours < 36) {
     const h = Math.max(1, Math.round(hours))
     return `${h} hour${h === 1 ? '' : 's'}`
   }
@@ -72,10 +72,14 @@ function timeLeft(expiresAt: string, now: Date): string {
 }
 
 // One plain sentence explaining the suggestion, kept under the 300-character limit.
+// A substitute (same kind, different item) says so first: "Rice instead of wheat flour: ..."
 function reasonFor(p: Pair, now: Date): string {
   const what = p.surplus.item
   const expiry = p.surplus.expires_at ? `${what} expiring in ${timeLeft(p.surplus.expires_at, now)}` : `Spare ${what}`
-  const sentence = `${expiry}; a home ${p.distanceKm.toFixed(1)} km away needs ${p.need.item} (${p.need.urgency})`
+  const main = `${expiry}; a home ${p.distanceKm.toFixed(1)} km away needs ${p.need.item} (${p.need.urgency})`
+  const sentence = sameItem(p.need.item, p.surplus.item)
+    ? main
+    : `${p.surplus.item} instead of ${p.need.item.toLowerCase()}: ${main.charAt(0).toLowerCase()}${main.slice(1)}`
   return sentence.slice(0, 300)
 }
 
@@ -119,16 +123,26 @@ Deno.serve(async (req: Request) => {
       for (const n of needs) {
         if (s.institution_id === n.institution_id) continue // a home never gives to itself
         if (parentOf(s) !== parentOf(n)) continue // different category family
+        if (s.unit !== n.unit) continue // kg can't fill a need counted in packets
         considered++
 
         const distanceKm = haversineKm(s.lat, s.lng, n.lat, n.lng)
         const result = score(
-          { category: parentOf(n), subcategory: n.category, quantity: Number(n.remaining), urgency: n.urgency },
+          {
+            category: parentOf(n),
+            subcategory: n.category,
+            quantity: Number(n.remaining),
+            urgency: n.urgency,
+            item: n.item,
+            unit: n.unit,
+          },
           {
             category: parentOf(s),
             subcategory: s.category,
             quantity: Number(s.remaining),
             expires_at: s.expires_at ? new Date(s.expires_at) : null,
+            item: s.item,
+            unit: s.unit,
           },
           distanceKm,
           now,
