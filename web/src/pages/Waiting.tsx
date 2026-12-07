@@ -86,10 +86,10 @@ export default function Waiting() {
 
   return (
     <div className="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen">
-      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter">
+      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter md:max-w-[640px] lg:max-w-[1100px] md:px-8">
         <div className="flex flex-col w-full pb-8">
           {/* Top bar */}
-          <div className="flex items-center justify-between py-space-sm mb-space-md">
+          <div className="flex items-center justify-between py-space-sm mb-space-md md:py-6 md:mb-8">
             <div className="flex items-center gap-space-sm">
               <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm">
                 <span className="material-symbols-outlined text-title-md" style={{ fontVariationSettings: "'FILL' 1" }}>volunteer_activism</span>
@@ -107,7 +107,7 @@ export default function Waiting() {
           </div>
 
           {/* Hero */}
-          <div className="flex flex-col items-center text-center mb-space-lg">
+          <div className="flex flex-col items-center text-center mb-space-lg md:mb-10">
             <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${suspended ? 'bg-error-container text-on-error-container' : 'bg-tertiary-fixed text-on-tertiary-fixed'} mb-space-md shadow-sm`}>
               <span className={`material-symbols-outlined text-[16px] ${suspended ? '' : 'animate-spin'}`} style={{ animationDuration: '4s' }}>
                 {suspended ? 'block' : 'hourglass_top'}
@@ -124,10 +124,10 @@ export default function Waiting() {
                 <span className="material-symbols-outlined text-[18px]">schedule</span>
               </div>
             </div>
-            <h1 className="font-headline-md text-headline-md text-on-surface mb-space-xs font-semibold">
+            <h1 className="font-headline-md text-headline-md md:font-headline-lg md:text-headline-lg text-on-surface mb-space-xs font-semibold">
               {suspended ? 'Application Not Approved' : 'Application Under Review'}
             </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant max-w-[380px] leading-relaxed">
+            <p className="font-body-md text-body-md text-on-surface-variant max-w-[380px] md:max-w-[560px] leading-relaxed">
               {suspended ? (
                 <>A CareBridge admin could not approve <span className="font-semibold text-on-surface">{home?.name}</span>. Please contact the CareBridge team.</>
               ) : (
@@ -140,9 +140,9 @@ export default function Waiting() {
             <p role="alert" className="mb-space-md p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm">{error}</p>
           )}
 
-          <div className="flex flex-col gap-space-md">
+          <div className="flex flex-col gap-space-md lg:grid lg:grid-cols-2 lg:gap-6">
             {/* Progress */}
-            <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+            <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm md:p-space-lg md:border md:border-outline-variant lg:col-span-2">
               <div className="flex items-center justify-between pb-space-sm mb-space-sm border-b border-surface-container">
                 <div className="flex items-center gap-space-xs">
                   <span className="material-symbols-outlined text-primary text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>shield</span>
@@ -158,7 +158,7 @@ export default function Waiting() {
             </div>
 
             {/* Summary */}
-            <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+            <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm md:p-space-lg md:border md:border-outline-variant lg:col-start-1 lg:row-start-2 lg:row-span-2 lg:self-start">
               <div className="flex items-center justify-between mb-space-md">
                 <h2 className="font-title-md text-title-md text-on-surface">Application Summary</h2>
                 <span className="font-label-sm text-label-sm bg-surface-container px-2.5 py-0.5 rounded-full text-secondary">
@@ -206,7 +206,7 @@ export default function Waiting() {
             </div>
 
             {/* Roadmap */}
-            <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+            <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm md:p-space-lg md:border md:border-outline-variant lg:col-start-2 lg:row-start-2 lg:self-start">
               <h2 className="font-title-md text-title-md text-on-surface mb-space-md">What happens next</h2>
               <div className="relative flex flex-col gap-space-lg pl-2">
                 <div className="flex items-start gap-space-md relative">
@@ -251,7 +251,7 @@ export default function Waiting() {
             </div>
 
             {/* Privacy */}
-            <div className="bg-surface-container-low rounded-xl p-space-md flex gap-space-md items-start">
+            <div className="bg-surface-container-low rounded-xl p-space-md flex gap-space-md items-start md:p-space-lg lg:col-start-2 lg:row-start-3 lg:self-start">
               <div className="w-10 h-10 rounded-full bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>health_and_safety</span>
               </div>
@@ -264,14 +264,14 @@ export default function Waiting() {
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col gap-space-sm pt-space-xs">
+            <div className="flex flex-col gap-space-sm pt-space-xs md:flex-row md:justify-center md:gap-4 md:pt-4 lg:col-span-2">
               <button type="button" onClick={load} disabled={loading}
-                className="w-full h-[52px] bg-primary text-on-primary font-label-lg text-label-lg rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-transform disabled:opacity-70">
+                className="w-full md:w-auto md:px-8 h-[52px] bg-primary text-on-primary font-label-lg text-label-lg rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-transform disabled:opacity-70">
                 <span className={`material-symbols-outlined text-[20px] ${loading ? 'animate-spin' : ''}`}>refresh</span>
                 Check status again
               </button>
               <button type="button" onClick={() => navigate('/')}
-                className="w-full h-[52px] bg-surface-container-lowest text-on-surface font-label-lg text-label-lg rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-transform">
+                className="w-full md:w-auto md:px-8 h-[52px] bg-surface-container-lowest text-on-surface font-label-lg text-label-lg rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-transform">
                 <span className="material-symbols-outlined text-[20px] text-primary">arrow_back</span>
                 Back to home page
               </button>

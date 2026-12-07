@@ -95,9 +95,9 @@ export default function PledgeNew() {
 
   return (
     <div className="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen">
-      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter">
+      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter md:max-w-[720px] md:px-8 md:pt-10">
         <div className="flex flex-col w-full pb-8">
-          <header className="flex flex-col gap-space-xs mb-space-lg mt-space-sm">
+          <header className="flex flex-col gap-space-xs mb-space-lg mt-space-sm md:mt-0 md:mb-8">
             <div className="flex items-center gap-space-sm mb-space-xs">
               <button
                 type="button"
@@ -109,7 +109,7 @@ export default function PledgeNew() {
               </button>
               <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">Pledge an item</span>
             </div>
-            <h1 className="font-headline-md text-headline-md text-on-surface">How much can you bring?</h1>
+            <h1 className="font-headline-md text-headline-md md:font-headline-lg md:text-headline-lg text-on-surface">How much can you bring?</h1>
           </header>
 
           {loading ? (
@@ -128,9 +128,9 @@ export default function PledgeNew() {
               </Link>
             </div>
           ) : (
-            <div className="flex flex-col gap-space-md">
+            <div className="flex flex-col gap-space-md md:gap-space-lg">
               {/* The need */}
-              <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
+              <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm md:p-space-lg md:border md:border-outline-variant">
                 <div className="flex items-center gap-space-sm">
                   <div className="w-10 h-10 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined">night_shelter</span>
@@ -157,7 +157,7 @@ export default function PledgeNew() {
               ) : (
                 <>
                   {/* Stepper */}
-                  <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
+                  <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm md:p-space-lg md:border md:border-outline-variant">
                     <span className="font-label-md text-label-md text-on-surface">I'll bring</span>
                     <div className="flex items-center justify-between gap-space-md">
                       <button

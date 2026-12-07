@@ -123,8 +123,10 @@ export default function Login() {
 
   return (
     <div className="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen">
-      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter">
-        <div className="flex flex-col w-full pb-8">
+      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter lg:max-w-[1200px] lg:px-12">
+        <div className="flex flex-col w-full pb-8 lg:min-h-screen lg:grid lg:grid-cols-2 lg:gap-x-16 lg:items-center lg:content-center lg:py-16">
+          {/* Laptop: left panel */}
+          <div className="contents lg:flex lg:flex-col lg:p-12 lg:rounded-2xl lg:bg-surface-container-low lg:border lg:border-outline-variant">
           {/* Header */}
           <header className="flex items-center gap-space-sm mt-space-sm mb-space-md">
             <button
@@ -138,7 +140,7 @@ export default function Login() {
           </header>
 
           {/* Brand */}
-          <div className="flex flex-col items-center text-center mb-space-lg">
+          <div className="flex flex-col items-center text-center mb-space-lg lg:items-start lg:text-left lg:mt-12 lg:mb-0">
             <div className="relative flex items-center justify-center w-16 h-16 rounded-[24px] bg-surface-container-lowest shadow-md mb-3">
               <div className="absolute inset-0 rounded-[24px] bg-primary/5"></div>
               <span
@@ -149,16 +151,24 @@ export default function Login() {
                 diversity_1
               </span>
             </div>
-            <h1 className="font-headline-md text-headline-md text-on-surface">
+            <h1 className="font-headline-md text-headline-md lg:font-headline-lg lg:text-headline-lg text-on-surface lg:mt-4">
               {mode === 'signin' ? 'Welcome back' : 'Join as a donor or volunteer'}
             </h1>
-            <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            <p className="font-body-sm text-body-sm lg:font-body-md lg:text-body-md text-on-surface-variant mt-1">
               {mode === 'signin'
                 ? 'Sign in to continue to CareBridge.'
                 : 'Give what homes actually need, and deliver it yourself.'}
             </p>
           </div>
 
+          <div className="hidden lg:flex items-center gap-1.5 mt-16 pt-6 border-t border-outline-variant opacity-60">
+            <span className="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">lock</span>
+            <span className="font-label-sm text-label-sm text-secondary">Private, respectful &amp; zero transactions</span>
+          </div>
+          </div>
+
+          {/* Laptop: right card */}
+          <div className="contents lg:block lg:p-10 lg:rounded-2xl lg:bg-surface-container-lowest lg:border lg:border-outline-variant lg:shadow-sm">
           {signedInAs ? (
             <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
               <p className="font-body-md text-body-md text-on-surface">
@@ -258,8 +268,9 @@ export default function Login() {
               </div>
             </>
           )}
+          </div>
 
-          <div className="flex items-center justify-center gap-1.5 mt-space-lg opacity-60">
+          <div className="flex items-center justify-center gap-1.5 mt-space-lg opacity-60 lg:hidden">
             <span className="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">lock</span>
             <span className="font-label-sm text-label-sm text-secondary">Private, respectful &amp; zero transactions</span>
           </div>

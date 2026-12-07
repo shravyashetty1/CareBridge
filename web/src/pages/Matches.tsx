@@ -203,7 +203,7 @@ export default function Matches() {
     return (
       <article
         key={m.match_id}
-        className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-3.5 transition-all"
+        className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-3.5 transition-all md:p-6 md:border md:border-outline-variant"
       >
         {/* My item, StatusBadge & score chip */}
         <div className="flex items-start justify-between gap-2">
@@ -437,7 +437,7 @@ export default function Matches() {
 
   return (
     <div className="bg-surface text-on-surface antialiased flex flex-col min-h-screen overflow-x-hidden">
-      <header className="sticky top-0 z-30 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe">
+      <header className="md:hidden sticky top-0 z-30 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe">
         <div className="h-16 max-w-[480px] mx-auto px-gutter flex items-center justify-between">
           <div className="flex items-center gap-space-sm min-w-0">
             <button
@@ -461,8 +461,15 @@ export default function Matches() {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col relative w-full max-w-[480px] mx-auto px-gutter pt-4 pb-safe bg-surface">
-        <div className="flex flex-col w-full pb-8 gap-5">
+      <main className="flex-1 flex flex-col relative w-full max-w-[480px] mx-auto px-gutter pt-4 pb-safe bg-surface md:max-w-[1200px] md:px-8 md:pt-10">
+        <div className="flex flex-col w-full pb-8 gap-5 md:gap-8">
+          {/* Tablet/laptop title (phones show it in the top bar) */}
+          <div className="hidden md:block">
+            <h1 className="font-headline-lg text-headline-lg text-on-surface">Suggested Matches</h1>
+            <p className="font-body-md text-body-md text-on-surface-variant">
+              Review surplus and need matches with nearby care homes.
+            </p>
+          </div>
           {pageError && (
             <div className="p-4 rounded-xl bg-error-container text-on-error-container font-body-sm text-body-sm flex flex-col gap-3">
               <p>{pageError}</p>
@@ -487,7 +494,7 @@ export default function Matches() {
               </span>
             </div>
           ) : matches.length === 0 ? (
-            <div className="flex flex-col items-center text-center py-8 px-4 bg-surface-container-lowest rounded-2xl shadow-sm">
+            <div className="flex flex-col items-center text-center py-8 px-4 bg-surface-container-lowest rounded-2xl shadow-sm md:max-w-[480px] md:w-full md:mx-auto">
               <div className="w-20 h-20 rounded-full bg-surface-container-low flex items-center justify-center text-primary mb-4 shadow-sm">
                 <span className="material-symbols-outlined text-[44px]">volunteer_activism</span>
               </div>
@@ -512,7 +519,7 @@ export default function Matches() {
                   Suggested
                 </h2>
                 {suggested.length === 0 ? (
-                  <div className="flex flex-col items-center text-center py-6 px-4 bg-surface-container-lowest rounded-2xl shadow-sm gap-4">
+                  <div className="flex flex-col items-center text-center py-6 px-4 bg-surface-container-lowest rounded-2xl shadow-sm gap-4 md:max-w-[480px]">
                     <p className="font-body-md text-body-md text-on-surface-variant">
                       No suggestions yet. They appear after the next matching run.
                     </p>
@@ -525,7 +532,7 @@ export default function Matches() {
                     </Link>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-4">{suggested.map(renderCard)}</div>
+                  <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start">{suggested.map(renderCard)}</div>
                 )}
               </section>
 
@@ -534,11 +541,11 @@ export default function Matches() {
                   Done
                 </h2>
                 {done.length === 0 ? (
-                  <p className="p-4 rounded-2xl bg-surface-container-lowest shadow-sm font-body-sm text-body-sm text-on-surface-variant">
+                  <p className="p-4 rounded-2xl bg-surface-container-lowest shadow-sm font-body-sm text-body-sm text-on-surface-variant md:max-w-[480px]">
                     No accepted or declined matches yet.
                   </p>
                 ) : (
-                  <div className="flex flex-col gap-4">{done.map(renderCard)}</div>
+                  <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start">{done.map(renderCard)}</div>
                 )}
               </section>
             </>
