@@ -118,9 +118,9 @@ export default function PledgeStatus() {
 
   return (
     <div className="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen">
-      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter">
+      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter md:max-w-[720px] lg:max-w-[1040px] md:px-8 md:pt-10">
         <div className="flex flex-col w-full pb-8">
-          <header className="flex items-center gap-space-sm mt-space-sm mb-space-md">
+          <header className="flex items-center gap-space-sm mt-space-sm mb-space-md md:mt-0 md:mb-6">
             <button
               type="button"
               aria-label="Go back"
@@ -142,11 +142,11 @@ export default function PledgeStatus() {
               <Link to="/my-pledges" className={primaryBtn}>My pledges</Link>
             </div>
           ) : (
-            <div className="flex flex-col gap-space-md">
+            <div className="flex flex-col gap-space-md lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-space-md lg:items-start">
               {/* Summary */}
-              <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+              <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs md:p-space-lg md:border md:border-outline-variant lg:col-span-2">
                 <div className="flex items-start justify-between gap-space-sm">
-                  <h1 className="font-headline-sm text-headline-sm text-on-surface">
+                  <h1 className="font-headline-sm text-headline-sm md:font-headline-lg md:text-headline-lg text-on-surface">
                     {pledge.quantity} {pledge.need_unit} {pledge.need_item}
                   </h1>
                   <StatusBadge status={pledge.status} />
@@ -161,13 +161,13 @@ export default function PledgeStatus() {
 
               {/* Progress */}
               {pledge.status === 'cancelled' ? (
-                <p className="p-space-md rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+                <p className="p-space-md rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface-variant flex items-center gap-2 lg:col-start-1 lg:row-start-2 lg:row-span-6">
                   <span className="material-symbols-outlined text-outline">block</span>
                   This pledge was cancelled.
                 </p>
               ) : (
-                <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
-                  <ol className="flex flex-col gap-space-md">
+                <section className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm md:p-space-lg md:border md:border-outline-variant lg:col-start-1 lg:row-start-2 lg:row-span-6">
+                  <ol className="flex flex-col gap-space-md md:gap-space-lg">
                     {STEPS.map((s, i) => {
                       const current = stepIndex(pledge.status)
                       const done = i < current || (i === current && pledge.status === 'confirmed')
@@ -175,13 +175,13 @@ export default function PledgeStatus() {
                       return (
                         <li key={s.key} className="flex items-center gap-space-md">
                           <div
-                            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                            className={`w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center shrink-0 ${
                               done ? 'bg-primary text-on-primary' : now ? 'bg-tertiary-fixed text-on-tertiary-fixed' : 'bg-surface-container-high text-on-surface-variant'
                             }`}
                           >
                             <span className="material-symbols-outlined text-[18px]">{done ? 'check' : s.icon}</span>
                           </div>
-                          <span className={`font-label-md text-label-md ${done || now ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                          <span className={`font-label-md text-label-md md:font-title-md md:text-title-md ${done || now ? 'text-on-surface' : 'text-on-surface-variant'}`}>
                             {s.label}
                           </span>
                           {now && <span className="ml-auto font-label-sm text-label-sm text-tertiary">Now</span>}
@@ -194,13 +194,13 @@ export default function PledgeStatus() {
 
               {/* Outcome messages */}
               {pledge.status === 'confirmed' && (
-                <p className="p-space-md rounded-xl bg-primary-fixed text-on-primary-fixed-variant font-body-md text-body-md flex items-center gap-2">
+                <p className="p-space-md rounded-xl bg-primary-fixed text-on-primary-fixed-variant font-body-md text-body-md flex items-center gap-2 lg:col-start-2">
                   <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                   Thank you. Delivery confirmed by the home.
                 </p>
               )}
               {pledge.status === 'disputed' && (
-                <div className="p-space-md rounded-xl bg-error-container text-on-error-container flex flex-col gap-1">
+                <div className="p-space-md rounded-xl bg-error-container text-on-error-container flex flex-col gap-1 lg:col-start-2">
                   <span className="font-label-md text-label-md">The home reported a problem</span>
                   {pledge.dispute_reason && <span className="font-body-sm text-body-sm">{pledge.dispute_reason}</span>}
                 </div>
@@ -208,7 +208,7 @@ export default function PledgeStatus() {
 
               {/* Delivery details: pledger only */}
               {role === 'pledger' && contact && (
-                <section className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm">
+                <section className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm md:p-space-lg md:border md:border-outline-variant lg:col-start-2">
                   <h2 className="font-title-md text-title-md text-on-surface">Deliver to</h2>
                   <div className="flex items-start gap-3">
                     <span className="material-symbols-outlined text-primary mt-0.5">night_shelter</span>
@@ -236,14 +236,14 @@ export default function PledgeStatus() {
               )}
 
               {error && (
-                <p role="alert" className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm">
+                <p role="alert" className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm lg:col-start-2">
                   {error}
                 </p>
               )}
 
               {/* Actions: pledger */}
               {role === 'pledger' && (
-                <div className="flex flex-col gap-space-sm">
+                <div className="flex flex-col gap-space-sm lg:col-start-2">
                   {pledge.status === 'pledged' && (
                     <button type="button" className={primaryBtn} disabled={busy} onClick={() => act('start')}>
                       <span className="material-symbols-outlined">local_shipping</span>
@@ -273,7 +273,7 @@ export default function PledgeStatus() {
 
               {/* Actions: receiving home */}
               {role === 'home' && pledge.status === 'delivered' && (
-                <div className="flex flex-col gap-space-sm">
+                <div className="flex flex-col gap-space-sm lg:col-start-2">
                   <button type="button" className={primaryBtn} disabled={busy} onClick={() => act('confirm')}>
                     <span className="material-symbols-outlined">check_circle</span>
                     Confirm received
@@ -318,7 +318,7 @@ export default function PledgeStatus() {
               )}
 
               {role === 'pledger' && (
-                <Link to="/my-pledges" className="text-center font-label-md text-label-md text-primary underline underline-offset-4 decoration-primary/40 py-2">
+                <Link to="/my-pledges" className="lg:col-start-2 text-center font-label-md text-label-md text-primary underline underline-offset-4 decoration-primary/40 py-2">
                   See all my pledges
                 </Link>
               )}

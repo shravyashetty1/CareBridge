@@ -268,10 +268,10 @@ export default function Register() {
 
   return (
     <div className="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen">
-      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter">
-        <div className="flex flex-col w-full pb-8">
+      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter md:max-w-[640px] lg:max-w-[1200px] md:px-8 md:pt-10">
+        <div className="flex flex-col w-full pb-8 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6 lg:grid-rows-[auto_auto_auto_auto_1fr_auto_auto_auto] lg:pb-16">
           {/* Header */}
-          <header className="flex flex-col gap-space-xs mb-space-md mt-space-sm">
+          <header className="flex flex-col gap-space-xs mb-space-md mt-space-sm md:mt-0 lg:mb-2 lg:col-span-2 lg:row-start-1">
             <div className="flex items-center gap-space-sm mb-space-xs">
               <button
                 aria-label="Go back"
@@ -283,7 +283,7 @@ export default function Register() {
               </button>
               <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">Institution Onboarding</span>
             </div>
-            <h1 className="font-headline-md text-headline-md text-on-surface">Register Your Care Home</h1>
+            <h1 className="font-headline-md text-headline-md md:font-headline-lg md:text-headline-lg text-on-surface">Register Your Care Home</h1>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
               Join the network to request needed items and share surplus supplies.
             </p>
@@ -298,7 +298,7 @@ export default function Register() {
           </header>
 
           {/* Type selector */}
-          <fieldset className="mb-space-lg" disabled={!!homeId}>
+          <fieldset className="mb-space-lg lg:mb-0 lg:col-start-1 lg:row-start-2" disabled={!!homeId}>
             <legend className="font-label-md text-label-md text-on-surface mb-space-xs">Type of care home</legend>
             <div className="grid grid-cols-2 gap-space-sm" role="radiogroup">
               <label className={typeCard(homeType === 'orphanage')}>
@@ -338,7 +338,7 @@ export default function Register() {
           </fieldset>
 
           {/* Privacy banner */}
-          <section aria-label="Privacy guarantee" className="mb-space-lg p-space-md rounded-xl bg-surface-container-low shadow-sm flex items-start gap-space-sm">
+          <section aria-label="Privacy guarantee" className="mb-space-lg p-space-md rounded-xl bg-surface-container-low shadow-sm flex items-start gap-space-sm lg:mb-0 lg:col-start-1 lg:row-start-3 lg:self-start">
             <div className="w-9 h-9 rounded-full bg-surface-container flex-shrink-0 flex items-center justify-center text-primary mt-0.5">
               <span className="material-symbols-outlined text-headline-sm" style={{ fontVariationSettings: "'FILL' 1" }}>verified_user</span>
             </div>
@@ -350,15 +350,15 @@ export default function Register() {
             </div>
           </section>
 
-          <form className="flex flex-col gap-space-md" onSubmit={handleSubmit} noValidate>
+          <form className="flex flex-col gap-space-md lg:contents" onSubmit={handleSubmit} noValidate>
             {/* Account (only when not signed in) */}
             {signedInEmail ? (
-              <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+              <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 lg:col-start-1 lg:row-start-4 lg:self-start">
                 <span className="material-symbols-outlined text-label-md text-primary">account_circle</span>
                 Registering with {signedInEmail}
               </p>
             ) : (
-              <section aria-labelledby="account-heading" className="flex flex-col gap-space-md">
+              <section aria-labelledby="account-heading" className="flex flex-col gap-space-md lg:col-start-1 lg:row-start-4 lg:mt-4">
                 <div>
                   <h2 className="font-title-md text-title-md text-on-surface" id="account-heading">Your account</h2>
                   <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">You will use this email and password to sign in.</p>
@@ -378,9 +378,13 @@ export default function Register() {
                   <input id="password" type="password" className={inputClass} placeholder="At least 6 characters" autoComplete="new-password"
                     value={password} onChange={(e) => setPassword(e.target.value)} />
                 </div>
-                <h2 className="font-title-md text-title-md text-on-surface mt-space-sm">Your care home</h2>
+                <h2 className="font-title-md text-title-md text-on-surface mt-space-sm lg:hidden">Your care home</h2>
               </section>
             )}
+
+            {/* Laptop: right column */}
+            <div className="contents lg:flex lg:flex-col lg:gap-space-md lg:col-start-2 lg:row-start-2 lg:row-span-4">
+            <h2 className="hidden lg:block font-headline-sm text-headline-sm text-on-surface">Your care home</h2>
 
             {/* Home name */}
             <div className="flex flex-col gap-1.5">
@@ -448,12 +452,13 @@ export default function Register() {
                 value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} />
               <span className="font-body-sm text-body-sm text-on-surface-variant">Shared only with people delivering to you.</span>
             </div>
+            </div>
 
             {/* Documents, loaded from required_documents */}
-            <section aria-labelledby="docs-heading" className="mt-space-sm pt-space-sm flex flex-col gap-space-sm">
+            <section aria-labelledby="docs-heading" className="mt-space-sm pt-space-sm flex flex-col gap-space-sm lg:col-span-2 lg:row-start-6 lg:mt-4 lg:pt-8 lg:border-t lg:border-outline-variant lg:gap-4">
               <div>
                 <div className="flex items-center justify-between">
-                  <h2 className="font-title-md text-title-md text-on-surface" id="docs-heading">Verification Documents</h2>
+                  <h2 className="font-title-md text-title-md lg:font-headline-sm lg:text-headline-sm text-on-surface" id="docs-heading">Verification Documents</h2>
                   <span className="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
                     {homeType === 'orphanage' ? 'Orphanage Requirements' : 'Old-age Home Requirements'}
                   </span>
@@ -463,16 +468,16 @@ export default function Register() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-space-sm">
+              <div className="flex flex-col gap-space-sm md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
                 {docsError && (
-                  <p role="alert" className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm">
+                  <p role="alert" className="md:col-span-full p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm">
                     The document list could not be loaded. Please refresh the page. If this keeps happening, tell the CareBridge team.
                   </p>
                 )}
                 {docs.map((doc, i) => {
                   const file = files[doc.doc_type]
                   return (
-                    <div key={doc.doc_type} className="p-space-md bg-surface-container-lowest rounded-xl shadow-sm flex flex-col gap-space-xs">
+                    <div key={doc.doc_type} className="p-space-md bg-surface-container-lowest rounded-xl shadow-sm flex flex-col gap-space-xs md:border md:border-outline-variant">
                       <div className="flex items-center justify-between gap-space-sm">
                         <span className="font-label-md text-label-md text-on-surface">{i + 1}. {doc.label}</span>
                         {doc.required ? (
@@ -501,13 +506,13 @@ export default function Register() {
             </section>
 
             {error && (
-              <p role="alert" className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm">
+              <p role="alert" className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm lg:col-span-2 lg:row-start-7">
                 {error}
               </p>
             )}
 
             {/* Submit */}
-            <div className="mt-space-lg flex flex-col gap-space-sm">
+            <div className="mt-space-lg flex flex-col gap-space-sm lg:col-span-2 lg:row-start-8 lg:w-full lg:max-w-[480px] lg:mx-auto">
               <button type="submit" disabled={busy}
                 className="w-full h-14 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-xl shadow-md hover:bg-primary active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70">
                 {busy ? (

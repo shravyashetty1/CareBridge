@@ -54,16 +54,16 @@ export default function MyPledges() {
     <li key={r.id}>
       <Link
         to={`/pledge/${r.id}`}
-        className="w-full p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex items-center gap-space-md hover:bg-surface-container-low transition-colors"
+        className="w-full h-full p-space-md md:p-5 rounded-xl bg-surface-container-lowest shadow-sm md:border md:border-outline-variant flex items-center gap-space-md hover:bg-surface-container-low transition-colors"
       >
-        <div className="w-10 h-10 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
           <span className="material-symbols-outlined">volunteer_activism</span>
         </div>
         <div className="flex flex-col flex-1 min-w-0">
-          <span className="font-label-lg text-label-lg text-on-surface truncate">
+          <span className="font-label-lg text-label-lg text-on-surface truncate md:whitespace-normal md:line-clamp-2">
             {r.quantity} {r.need_unit} {r.need_item}
           </span>
-          <span className="font-body-sm text-body-sm text-on-surface-variant truncate">
+          <span className="font-body-sm text-body-sm text-on-surface-variant truncate md:whitespace-normal md:line-clamp-2">
             {r.receiving_institution_name} · {new Date(r.created_at).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
           </span>
         </div>
@@ -74,21 +74,21 @@ export default function MyPledges() {
 
   return (
     <div className="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen">
-      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter">
+      <main className="flex-1 flex flex-col relative w-full pt-safe pb-safe bg-surface max-w-[480px] mx-auto px-gutter md:max-w-[1200px] md:px-8 md:pt-10">
         <div className="flex flex-col w-full pb-8">
-          <header className="flex items-center justify-between mt-space-sm mb-space-lg">
+          <header className="flex items-center justify-between mt-space-sm mb-space-lg md:mt-0 md:mb-10">
             <div className="flex items-center gap-space-sm">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm">
+              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm">
                 <span className="material-symbols-outlined text-title-md" style={{ fontVariationSettings: "'FILL' 1" }}>volunteer_activism</span>
               </div>
               <div className="flex flex-col">
-                <span className="font-headline-sm text-headline-sm text-on-surface">My pledges</span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant">What you've promised to bring</span>
+                <span className="font-headline-sm text-headline-sm md:font-headline-lg md:text-headline-lg text-on-surface">My pledges</span>
+                <span className="font-label-sm text-label-sm md:font-body-md md:text-body-md text-on-surface-variant">What you've promised to bring</span>
               </div>
             </div>
             <Link
               to="/browse"
-              className="flex items-center gap-1 px-space-md py-space-sm rounded-lg bg-surface-container-low text-primary font-label-md text-label-md"
+              className="flex items-center gap-1 px-space-md py-space-sm rounded-lg bg-surface-container-low text-primary font-label-md text-label-md md:px-5 md:py-3 md:font-label-lg md:text-label-lg"
             >
               <span className="material-symbols-outlined text-[18px]">explore</span>
               Browse
@@ -102,7 +102,7 @@ export default function MyPledges() {
           ) : error ? (
             <p role="alert" className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm">{error}</p>
           ) : rows.length === 0 ? (
-            <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col items-center text-center gap-space-md">
+            <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col items-center text-center gap-space-md md:max-w-[480px] md:mx-auto md:w-full md:p-space-xl">
               <div className="w-16 h-16 rounded-full bg-surface-container-high text-primary flex items-center justify-center">
                 <span className="material-symbols-outlined text-[32px]">volunteer_activism</span>
               </div>
@@ -119,17 +119,17 @@ export default function MyPledges() {
               </Link>
             </div>
           ) : (
-            <div className="flex flex-col gap-space-lg">
+            <div className="flex flex-col gap-space-lg md:gap-10">
               {active.length > 0 && (
-                <section className="flex flex-col gap-space-sm">
+                <section className="flex flex-col gap-space-sm md:gap-4">
                   <h2 className="font-label-sm text-label-sm uppercase tracking-wider text-secondary">In progress</h2>
-                  <ul className="flex flex-col gap-space-sm">{active.map(card)}</ul>
+                  <ul className="flex flex-col gap-space-sm lg:grid lg:grid-cols-2 md:gap-4 lg:gap-5">{active.map(card)}</ul>
                 </section>
               )}
               {past.length > 0 && (
-                <section className="flex flex-col gap-space-sm">
+                <section className="flex flex-col gap-space-sm md:gap-4">
                   <h2 className="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Finished</h2>
-                  <ul className="flex flex-col gap-space-sm">{past.map(card)}</ul>
+                  <ul className="flex flex-col gap-space-sm lg:grid lg:grid-cols-2 md:gap-4 lg:gap-5">{past.map(card)}</ul>
                 </section>
               )}
             </div>

@@ -239,7 +239,7 @@ export default function Browse() {
 
   return (
     <div className="min-h-screen bg-surface text-on-surface font-body-md text-body-md flex flex-col overflow-x-hidden">
-      <header className="sticky top-0 z-40 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe">
+      <header className="md:hidden sticky top-0 z-40 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe">
         <div className="mx-auto flex min-h-16 max-w-[480px] items-center justify-between gap-space-sm px-gutter py-space-xs">
           <div className="flex items-center gap-space-sm min-w-0">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary shadow-sm">
@@ -262,18 +262,19 @@ export default function Browse() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col bg-surface px-gutter pt-space-md pb-space-xl">
+      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col bg-surface px-gutter pt-space-md pb-space-xl md:max-w-[1200px] md:px-8 md:pt-10 md:pb-12">
+        <div className="lg:flex lg:items-start lg:justify-between lg:gap-6">
         <div>
-          <h1 className="font-headline-md text-headline-md text-on-surface tracking-tight">
+          <h1 className="font-headline-md text-headline-md md:font-headline-lg md:text-headline-lg text-on-surface tracking-tight">
             Every need deserves a helping hand.
           </h1>
-          <p className="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">
+          <p className="mt-space-xs font-body-sm text-body-sm md:font-body-md md:text-body-md text-on-surface-variant">
             Find what nearby homes need and what they have extra. Items only, never money.
           </p>
         </div>
 
         {/* Location status bar */}
-        <div className="mt-space-md rounded-xl bg-surface-container-low p-space-md shadow-sm">
+        <div className="mt-space-md rounded-xl bg-surface-container-low p-space-md shadow-sm md:mt-6 lg:mt-0 lg:w-[340px] lg:shrink-0 md:bg-surface-container-lowest md:border md:border-outline-variant">
           <div className="flex items-center gap-space-sm min-w-0">
             <span className="material-symbols-outlined flex-shrink-0 text-[20px] text-primary" aria-hidden="true">near_me</span>
             <div className="flex flex-col min-w-0">
@@ -286,11 +287,12 @@ export default function Browse() {
             </div>
           </div>
         </div>
+        </div>
 
         {sessionLoading ? (
           <p className="mt-space-lg font-body-md text-body-md text-on-surface-variant">Checking your session...</p>
         ) : !user ? (
-          <div className="mt-space-lg rounded-2xl bg-surface-container-lowest p-space-md shadow-sm">
+          <div className="mt-space-lg rounded-2xl bg-surface-container-lowest p-space-md shadow-sm md:max-w-[480px]">
             <p className="font-body-md text-body-md text-on-surface-variant">Log in to see what is needed nearby.</p>
             <Link
               to="/login?next=/browse"
@@ -302,7 +304,7 @@ export default function Browse() {
           </div>
         ) : (
           <>
-            <section className="mt-space-md flex min-w-0 flex-col gap-space-sm" aria-label="Filters">
+            <section className="mt-space-md flex min-w-0 flex-col gap-space-sm md:mt-8 md:gap-4 md:p-5 md:rounded-xl md:bg-surface-container-lowest md:border md:border-outline-variant md:shadow-sm" aria-label="Filters">
               <div className="flex items-center gap-space-sm">
                 <div className="relative min-w-0 flex-1">
                   <span
@@ -349,7 +351,8 @@ export default function Browse() {
                 </div>
               </div>
 
-              <div className="flex gap-space-sm overflow-x-auto pb-1 -mx-gutter px-gutter [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex flex-col gap-space-sm lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+              <div className="flex gap-space-sm overflow-x-auto pb-1 -mx-gutter px-gutter [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible md:mx-0 md:px-0 md:pb-0">
                 <Chip active={category === ''} onClick={() => setCategory('')}>Any item</Chip>
                 {topCategories.map((c) => (
                   <Chip key={c.slug} active={category === c.slug} onClick={() => setCategory(c.slug)}>
@@ -358,22 +361,23 @@ export default function Browse() {
                 ))}
               </div>
 
-              <div className="flex gap-space-sm overflow-x-auto pb-1 -mx-gutter px-gutter [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex gap-space-sm overflow-x-auto pb-1 -mx-gutter px-gutter [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:mx-0 md:px-0 md:pb-0 lg:shrink-0">
                 {RADII.map((r) => (
                   <Chip key={r} active={radius === r} onClick={() => setRadius(r)}>
                     {r} km
                   </Chip>
                 ))}
               </div>
+              </div>
             </section>
 
-            <section className="mt-space-lg flex flex-col gap-space-md" aria-live="polite">
+            <section className="mt-space-lg flex flex-col gap-space-md md:mt-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5" aria-live="polite">
               {loading && (
-                <p className="font-body-md text-body-md text-on-surface-variant">Loading...</p>
+                <p className="font-body-md text-body-md text-on-surface-variant lg:col-span-full">Loading...</p>
               )}
 
               {error && (
-                <div className="rounded-2xl bg-error-container p-space-md text-on-error-container shadow-sm">
+                <div className="rounded-2xl bg-error-container p-space-md text-on-error-container shadow-sm lg:col-span-full">
                   <p className="font-body-md text-body-md">Could not load posts: {error}</p>
                   <button
                     type="button"
@@ -386,7 +390,7 @@ export default function Browse() {
               )}
 
               {!loading && !error && groups.length === 0 && (
-                <div className="flex flex-col items-center rounded-2xl bg-surface-container-lowest p-space-xl text-center shadow-sm">
+                <div className="flex flex-col items-center rounded-2xl bg-surface-container-lowest p-space-xl text-center shadow-sm lg:col-span-full">
                   <div className="mb-space-md flex h-16 w-16 items-center justify-center rounded-full bg-surface-container text-primary">
                     <span className="material-symbols-outlined text-[36px]" aria-hidden="true">task_alt</span>
                   </div>
@@ -400,7 +404,7 @@ export default function Browse() {
                 groups.map((g) => (
                   <article
                     key={g.id}
-                    className="flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-sm"
+                    className="flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-sm md:p-6 md:border md:border-outline-variant"
                   >
                     <div className="flex items-start justify-between gap-space-sm">
                       <div className="flex items-start gap-space-sm min-w-0">

@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Browse from './pages/Browse'
 import Login from './pages/Login'
 import Matches from './pages/Matches'
@@ -11,28 +11,42 @@ import Register from './pages/Register'
 import Welcome from './pages/Welcome'
 import Waiting from './pages/Waiting'
 import NavBar from './components/NavBar'
+import { NO_SIDEBAR_ROUTES, useNavItems } from './hooks/useNavItems'
 import AdminQueue from './pages/AdminQueue'
+
+function Shell() {
+  const navItems = useNavItems()
+  const { pathname } = useLocation()
+  const hasSidebar = navItems !== null && !NO_SIDEBAR_ROUTES.has(pathname)
+
+  return (
+    <>
+      {/* Phone keeps room for the bottom bar. Tablet/laptop make room for the sidebar. */}
+      <div className={'pb-24 md:pb-0 ' + (hasSidebar ? 'md:pl-20 xl:pl-64' : '')}>
+        <Routes>
+          <Route path="/waiting" element={<Waiting />} />
+          <Route path="/" element={<Welcome />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/post" element={<Post />} />
+          <Route path="/my-posts" element={<MyPosts />} />
+          <Route path="/browse" element={<Browse />} />
+          <Route path="/pledge/new" element={<PledgeNew />} />
+          <Route path="/pledge/:id" element={<PledgeStatus />} />
+          <Route path="/my-pledges" element={<MyPledges />} />
+          <Route path="/matches" element={<Matches />} />
+          <Route path="/admin" element={<AdminQueue />} />
+        </Routes>
+      </div>
+      {navItems && <NavBar items={navItems} />}
+    </>
+  )
+}
 
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="pb-24">
-      <Routes>
-        <Route path="/waiting" element={<Waiting />} />
-        <Route path="/" element={<Welcome />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/post" element={<Post />} />
-        <Route path="/my-posts" element={<MyPosts />} />
-        <Route path="/browse" element={<Browse />} />
-        <Route path="/pledge/new" element={<PledgeNew />} />
-        <Route path="/pledge/:id" element={<PledgeStatus />} />
-        <Route path="/my-pledges" element={<MyPledges />} />
-        <Route path="/matches" element={<Matches />} />
-        <Route path="/admin" element={<AdminQueue />} />
-      </Routes>
-      </div>
-      <NavBar />
+      <Shell />
     </BrowserRouter>
   )
 }

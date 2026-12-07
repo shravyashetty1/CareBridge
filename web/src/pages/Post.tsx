@@ -270,8 +270,8 @@ export default function Post() {
 
   return (
     <main className="min-h-screen bg-surface text-on-surface font-body-md text-body-md flex flex-col">
-      <div className="flex-1 flex flex-col w-full max-w-[480px] mx-auto px-gutter pb-8 pt-3">
-        <div className="flex items-center justify-between py-2 mb-3">
+      <div className="flex-1 flex flex-col w-full max-w-[480px] mx-auto px-gutter pb-8 pt-3 md:max-w-[720px] lg:max-w-[1200px] md:px-8 md:pt-10 md:pb-12">
+        <div className="flex items-center justify-between py-2 mb-3 md:justify-start md:gap-4 md:py-0 md:mb-6">
           <button
             type="button"
             aria-label="Back to my posts"
@@ -280,11 +280,11 @@ export default function Post() {
           >
             <span className="material-symbols-outlined text-[24px]">arrow_back</span>
           </button>
-          <div className="flex flex-col text-center flex-1 mx-2 min-w-0">
-            <h1 className="font-headline-sm text-headline-sm text-on-surface truncate">New Post</h1>
+          <div className="flex flex-col text-center flex-1 mx-2 min-w-0 md:text-left md:mx-0">
+            <h1 className="font-headline-sm text-headline-sm md:font-headline-lg md:text-headline-lg text-on-surface truncate">New Post</h1>
             <span className="font-label-sm text-label-sm text-secondary">CareBridge</span>
           </div>
-          <div className="w-[52px]" aria-hidden="true" />
+          <div className="w-[52px] md:hidden" aria-hidden="true" />
         </div>
 
         {sessionLoading || pageLoading ? (
@@ -296,13 +296,15 @@ export default function Post() {
             {loadError}
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col w-full">
-            <div className="bg-surface-container-low p-4 rounded-xl mb-4">
+          <form onSubmit={handleSubmit} className="flex flex-col w-full lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start">
+            <div className="bg-surface-container-low p-4 rounded-xl mb-4 md:mb-6 md:p-5 lg:col-span-2">
               <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
                 Share items your home needs or extra supplies you can pass on to another verified care home.
               </p>
             </div>
 
+            {/* Laptop: left column */}
+            <div className="contents lg:flex lg:flex-col">
             {/* Kind toggle */}
             <div className="flex flex-col gap-2 mb-5">
               <label className="font-label-md text-label-md text-on-surface">Post Type</label>
@@ -401,6 +403,10 @@ export default function Post() {
               </div>
             </div>
 
+            </div>
+
+            {/* Laptop: right column */}
+            <div className="contents lg:flex lg:flex-col">
             {/* Essential Fields */}
             <div className="flex flex-col gap-4 mb-5">
               {/* Item name */}
@@ -607,6 +613,7 @@ export default function Post() {
                   </p>
                 </div>
               </div>
+            </div>
             </div>
           </form>
         )}

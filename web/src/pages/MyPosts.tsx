@@ -8,18 +8,18 @@ import StatusBadge from '../components/StatusBadge'
 // Class names copied from Stitch's my_posts/code.html (our theme.css defines them).
 const cls = {
   page: 'min-h-screen bg-surface text-on-surface',
-  wrap: 'flex flex-col gap-4 w-full max-w-[480px] mx-auto px-gutter py-4',
+  wrap: 'flex flex-col gap-4 w-full max-w-[480px] mx-auto px-gutter py-4 md:max-w-[1200px] md:px-8 md:pt-10 md:pb-12 md:gap-6',
   headRow: 'flex items-center justify-between gap-3',
-  title: 'font-headline-md text-headline-md text-on-surface truncate',
-  homeName: 'flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md',
+  title: 'font-headline-md text-headline-md md:font-headline-lg md:text-headline-lg text-on-surface truncate',
+  homeName: 'flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md md:font-body-md md:text-body-md',
   newBtn:
-    'h-12 px-4 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm shrink-0 active:scale-[0.98] transition-transform',
+    'h-12 px-4 md:h-14 md:px-6 rounded-xl bg-primary text-on-primary font-label-md text-label-md md:font-label-lg md:text-label-lg flex items-center gap-1.5 shadow-sm shrink-0 active:scale-[0.98] transition-transform',
   banner: 'p-4 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed-variant font-body-sm text-body-sm',
   tabs: 'bg-surface-container p-1.5 rounded-xl flex gap-1.5',
   tab: 'flex-1 h-12 rounded-lg text-on-surface-variant font-label-md text-label-md transition-all',
   tabActive:
     'flex-1 h-12 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm transition-all',
-  card: 'bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col gap-3',
+  card: 'bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col gap-3 md:p-6 md:border md:border-outline-variant',
   chipRow: 'flex items-center justify-between gap-2 flex-wrap',
   chipNeed:
     'px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm inline-flex items-center gap-1',
@@ -42,7 +42,7 @@ const cls = {
   problemBtn:
     'flex-1 h-[52px] rounded-xl bg-surface-container text-on-surface-variant font-label-md text-label-md active:scale-[0.98] transition-transform',
   empty:
-    'bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col items-center text-center gap-5',
+    'bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col items-center text-center gap-5 md:max-w-[480px] md:w-full md:mx-auto',
   emptyIcon: 'w-20 h-20 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed',
   emptyBtn:
     'w-full h-[52px] rounded-xl bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform',
@@ -210,7 +210,7 @@ export default function MyPosts() {
               <p className={cls.hint}>No {tab === 'need' ? 'needs' : 'surplus'} posted yet.</p>
             )}
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start">
               {shown.map((p) => {
                 const isNeed = p.kind === 'need'
                 const done = isNeed ? p.fulfilled_quantity : p.given_quantity
