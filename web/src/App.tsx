@@ -11,6 +11,7 @@ import Register from './pages/Register'
 import Welcome from './pages/Welcome'
 import Waiting from './pages/Waiting'
 import NavBar from './components/NavBar'
+import ChatWidget from './components/ChatWidget'
 import { NO_SIDEBAR_ROUTES, useNavItems } from './hooks/useNavItems'
 import AdminQueue from './pages/AdminQueue'
 
@@ -39,6 +40,7 @@ function Shell() {
         </Routes>
       </div>
       {navItems && <NavBar items={navItems} />}
+      <ChatWidget />
     </>
   )
 }
