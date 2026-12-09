@@ -10,3 +10,6 @@
 - **Login:** one page for sign in and create account. Institutions go to /my-posts, admins to /admin, everyone else to /browse.
 - **Browse:** calls nearby_posts and groups posts by home. Only needs have an "I can give this" button.
 - **Design mismatch noted:** the Stitch screens claim HIPAA, SOC2 and similar, which we don't have. Trisha to remove them.
+- **Nav bar:** shows home or donor links based on my_institution_id.
+- **Local vs cloud:** web/.env.local must point at local Supabase for seed testing, because cloud data is shared.
+- **sample_matches.sql:** local-only test data, not a real engine result.
