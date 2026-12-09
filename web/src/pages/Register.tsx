@@ -16,6 +16,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import LocationPreview from '../components/LocationPreview'
 
 type HomeType = 'orphanage' | 'old_age_home'
 
@@ -54,6 +55,7 @@ export default function Register() {
   const [address, setAddress] = useState('')
   const [lat, setLat] = useState<number | null>(null)
   const [lng, setLng] = useState<number | null>(null)
+  const [accuracy, setAccuracy] = useState<number | null>(null) // metres, from the browser
   const [locStatus, setLocStatus] = useState<'idle' | 'finding' | 'pinned' | 'failed'>('idle')
   const [manualCoords, setManualCoords] = useState(false)
   const [latText, setLatText] = useState('')
@@ -146,6 +148,7 @@ export default function Register() {
         const la = Number(pos.coords.latitude.toFixed(6))
         const ln = Number(pos.coords.longitude.toFixed(6))
         setLat(la); setLng(ln)
+        setAccuracy(pos.coords.accuracy ?? null)
         setLatText(String(la)); setLngText(String(ln))
         setLocStatus('pinned')
       },
@@ -422,14 +425,25 @@ export default function Register() {
                   <div className="grid grid-cols-2 gap-space-sm">
                     <input className={inputClass} inputMode="decimal" placeholder="Latitude e.g. 12.9716" aria-label="Latitude"
                       value={latText} disabled={!!homeId}
-                      onChange={(e) => { setLatText(e.target.value); setLat(e.target.value.trim() === '' ? null : Number(e.target.value)) }} />
+                      onChange={(e) => { setAccuracy(null); setLatText(e.target.value); setLat(e.target.value.trim() === '' ? null : Number(e.target.value)) }} />
                     <input className={inputClass} inputMode="decimal" placeholder="Longitude e.g. 77.5946" aria-label="Longitude"
                       value={lngText} disabled={!!homeId}
-                      onChange={(e) => { setLngText(e.target.value); setLng(e.target.value.trim() === '' ? null : Number(e.target.value)) }} />
+                      onChange={(e) => { setAccuracy(null); setLngText(e.target.value); setLng(e.target.value.trim() === '' ? null : Number(e.target.value)) }} />
                     <p className="col-span-2 font-label-sm text-label-sm text-outline">
                       In Google Maps, long-press your home and copy the two numbers shown.
                     </p>
                   </div>
+                )}
+                {lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng) &&
+                  lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 && (
+                  <LocationPreview
+                    lat={lat}
+                    lng={lng}
+                    accuracy={accuracy}
+                    disabled={!!homeId}
+                    onRepin={pinLocation}
+                    onUseAddress={address.trim() === '' ? (a) => setAddress(a.slice(0, 300)) : undefined}
+                  />
                 )}
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
