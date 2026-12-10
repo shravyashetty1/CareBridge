@@ -5,7 +5,7 @@ import { useSession } from '../hooks/useSession'
 import { sendChat } from '../lib/chat'
 import type { ChatMessage, NeedCard } from '../lib/chat'
 
-const CHAT_ENABLED = false
+const CHAT_ENABLED = true
 
 const QUICK_QUESTIONS = [
   "What's needed near me?",
