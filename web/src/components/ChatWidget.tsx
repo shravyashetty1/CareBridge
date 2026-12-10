@@ -89,13 +89,44 @@ function ChatPanel() {
   const [input, setInput] = useState('')
   const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState(false)
+  const [viewportStyle, setViewportStyle] = useState<{ height: number; top: number } | undefined>(undefined)
 
-  const listEndRef = useRef<HTMLDivElement | null>(null)
+  const listRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     if (!open) return
-    listEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const list = listRef.current
+    if (!list) return
+    list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' })
   }, [open, entries, waiting, error])
+
+  useEffect(() => {
+    if (!open) {
+      setViewportStyle(undefined)
+      return
+    }
+    const vv = window.visualViewport
+    if (!vv) return
+
+    const updateViewport = () => {
+      if (window.innerWidth >= 768) {
+        setViewportStyle(undefined)
+        return
+      }
+      setViewportStyle({
+        height: vv.height,
+        top: vv.offsetTop,
+      })
+    }
+
+    updateViewport()
+    vv.addEventListener('resize', updateViewport)
+    vv.addEventListener('scroll', updateViewport)
+    return () => {
+      vv.removeEventListener('resize', updateViewport)
+      vv.removeEventListener('scroll', updateViewport)
+    }
+  }, [open])
 
   if (sessionLoading || !user || !isDonorRoute(pathname)) {
     return null
@@ -161,7 +192,8 @@ function ChatPanel() {
   return (
     <section
       aria-label="Ask CareBridge"
-      className="fixed inset-0 z-50 flex flex-col bg-surface pt-safe pb-safe overflow-x-hidden md:inset-auto md:bottom-6 md:right-6 md:w-[400px] md:h-[min(600px,calc(100vh-3rem))] md:rounded-2xl md:border md:border-outline-variant md:shadow-sheet"
+      style={viewportStyle ? { height: `${viewportStyle.height}px`, top: `${viewportStyle.top}px` } : undefined}
+      className="fixed inset-x-0 top-0 h-dvh z-50 flex flex-col bg-surface pt-safe pb-safe overflow-x-hidden md:inset-auto md:bottom-6 md:right-6 md:w-[400px] md:h-[min(600px,calc(100vh-3rem))] md:rounded-2xl md:border md:border-outline-variant md:shadow-sheet"
     >
       <header className="flex items-center justify-between gap-space-sm border-b border-outline-variant bg-surface-container-lowest px-space-md py-space-sm shrink-0">
         <div className="flex items-center gap-space-sm min-w-0">
@@ -184,7 +216,7 @@ function ChatPanel() {
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden p-space-md space-y-space-md">
+      <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-space-md space-y-space-md">
         {entries.length === 0 && !waiting && !error && (
           <div className="flex flex-col gap-space-md">
             <p className="font-body-md text-body-md text-on-surface-variant">
@@ -199,13 +231,13 @@ function ChatPanel() {
             key={entry.id}
             className={
               entry.role === 'user'
-                ? 'flex flex-col items-end gap-space-sm'
-                : 'flex flex-col items-start gap-space-sm'
+                ? 'flex w-full min-w-0 flex-col items-end gap-space-sm'
+                : 'flex w-full min-w-0 flex-col items-start gap-space-sm'
             }
           >
             <div
               className={
-                'max-w-[85%] min-w-0 break-words rounded-2xl px-space-md py-space-sm font-body-md text-body-md ' +
+                'max-w-[85%] min-w-0 [overflow-wrap:anywhere] rounded-2xl px-space-md py-space-sm font-body-md text-body-md ' +
                 (entry.role === 'user'
                   ? 'bg-primary text-on-primary'
                   : 'bg-surface-container-lowest text-on-surface border border-outline-variant shadow-card')
@@ -223,7 +255,7 @@ function ChatPanel() {
                   >
                     <div className="flex items-start justify-between gap-space-sm min-w-0">
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-label-lg text-label-lg text-on-surface break-words">
+                        <h3 className="font-label-lg text-label-lg text-on-surface [overflow-wrap:anywhere]">
                           {card.home_name}
                         </h3>
                         <p className="font-label-sm text-label-sm text-on-surface-variant">
@@ -239,11 +271,11 @@ function ChatPanel() {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-space-sm min-w-0">
-                      <div className="min-w-0">
-                        <p className="font-title-md text-title-md text-on-surface break-words">
+                      <div className="min-w-0 max-w-full">
+                        <p className="font-title-md text-title-md text-on-surface [overflow-wrap:anywhere]">
                           {card.item}
                         </p>
-                        <p className="font-label-md text-label-md text-primary">
+                        <p className="font-label-md text-label-md text-primary [overflow-wrap:anywhere]">
                           {card.quantity} {card.unit}
                         </p>
                       </div>
@@ -251,7 +283,7 @@ function ChatPanel() {
                     </div>
 
                     <Link
-                      to={`/pledge/new?post=${card.post_id}&left=${card.quantity}&home=${encodeURIComponent(card.home_name)}`}
+                      to={`/pledge/new?post=${card.post_id}&left=${card.quantity}&home=${encodeURIComponent(card.home_name)}&km=${card.distance_km}`}
                       onClick={() => setOpen(false)}
                       className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-space-md font-label-lg text-label-lg text-on-primary shadow-sm hover:bg-primary transition-colors"
                     >
@@ -277,7 +309,7 @@ function ChatPanel() {
                     type="button"
                     disabled={waiting}
                     onClick={() => void submitQuestion(suggestion)}
-                    className="min-h-[44px] rounded-full border border-outline-variant bg-surface-container-low px-space-md py-space-xs font-label-md text-label-md text-primary hover:bg-surface-container transition-colors cursor-pointer disabled:opacity-50"
+                    className="min-h-[44px] max-w-full rounded-full border border-outline-variant bg-surface-container-low px-space-md py-space-xs text-left font-label-md text-label-md text-primary [overflow-wrap:anywhere] hover:bg-surface-container transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {suggestion}
                   </button>
@@ -304,7 +336,6 @@ function ChatPanel() {
           </div>
         )}
 
-        <div ref={listEndRef} />
       </div>
 
       <form
