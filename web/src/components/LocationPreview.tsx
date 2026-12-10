@@ -11,12 +11,13 @@ interface Props {
   onUseAddress?: (address: string) => void // offered when the address box is empty
   onRepin?: () => void
   disabled?: boolean
+  directions?: boolean // donor view: "Get directions" instead of "Check in Google Maps"
 }
 
 // Lower than this many metres counts as a good reading.
 const GOOD_ACCURACY_M = 100
 
-export default function LocationPreview({ lat, lng, accuracy, onUseAddress, onRepin, disabled }: Props) {
+export default function LocationPreview({ lat, lng, accuracy, onUseAddress, onRepin, disabled, directions }: Props) {
   const [place, setPlace] = useState<string | null>(null)
   const [placeState, setPlaceState] = useState<'loading' | 'done' | 'failed'>('loading')
 
@@ -50,7 +51,9 @@ export default function LocationPreview({ lat, lng, accuracy, onUseAddress, onRe
   const d = 0.003
   const bbox = [lng - d, lat - d, lng + d, lat + d].map((n) => n.toFixed(6)).join('%2C')
   const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lng}`
-  const googleUrl = `https://www.google.com/maps?q=${lat},${lng}`
+  const googleUrl = directions
+    ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+    : `https://www.google.com/maps?q=${lat},${lng}`
 
   const lowAccuracy = accuracy !== null && accuracy > GOOD_ACCURACY_M
 
@@ -109,7 +112,7 @@ export default function LocationPreview({ lat, lng, accuracy, onUseAddress, onRe
             rel="noreferrer"
             className="font-label-md text-label-md text-primary underline underline-offset-4 decoration-primary/40"
           >
-            Check in Google Maps
+            {directions ? 'Get directions' : 'Check in Google Maps'}
           </a>
           {onRepin && !disabled && (
             <button

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import StatusBadge from '../components/StatusBadge'
+import LocationPreview from '../components/LocationPreview'
 
 type Pledge = {
   id: string
@@ -21,7 +22,14 @@ type Pledge = {
   created_at: string
 }
 
-type Contact = { institution_name: string; contact_person: string; contact_phone: string; address: string }
+type Contact = {
+  institution_name: string
+  contact_person: string
+  contact_phone: string
+  address: string
+  lat?: number | null // from migration 013
+  lng?: number | null
+}
 
 type Action = 'start' | 'deliver' | 'cancel' | 'confirm' | 'dispute'
 
@@ -217,6 +225,9 @@ export default function PledgeStatus() {
                       <span className="font-body-sm text-body-sm text-on-surface-variant">{contact.address}</span>
                     </div>
                   </div>
+                  {typeof contact.lat === 'number' && typeof contact.lng === 'number' && (
+                    <LocationPreview lat={contact.lat} lng={contact.lng} accuracy={null} directions />
+                  )}
                   <div className="flex items-start gap-3">
                     <span className="material-symbols-outlined text-primary mt-0.5">person</span>
                     <span className="font-body-md text-body-md text-on-surface">{contact.contact_person}</span>

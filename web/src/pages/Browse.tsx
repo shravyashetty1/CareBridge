@@ -463,7 +463,7 @@ export default function Browse() {
                             </div>
                             {p.kind === 'need' && (
                               <Link
-                                to={`/pledge/new?post=${p.post_id}&left=${p.remaining_quantity}&home=${encodeURIComponent(p.institution_name)}`}
+                                to={`/pledge/new?post=${p.post_id}&left=${p.remaining_quantity}&home=${encodeURIComponent(p.institution_name)}&km=${p.distance_km}`}
                                 className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-space-md font-label-lg text-label-lg text-on-primary shadow-sm hover:bg-primary active:scale-[0.98] transition-all"
                               >
                                 <span
