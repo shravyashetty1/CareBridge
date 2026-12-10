@@ -1,3 +1,5 @@
+import { supabase } from './supabase'
+
 export interface NeedCard {
   post_id: string
   home_name: string
@@ -20,35 +22,29 @@ export interface ChatMessage {
   content: string
 }
 
-// Thursday: replaced by supabase.functions.invoke('chat', { body: { messages } })
-export async function sendChat(messages: ChatMessage[]): Promise<ChatReply> {
-  void messages
-  await new Promise((resolve) => setTimeout(resolve, 1000))
-
-  return {
-    reply: 'Here are two nearby needs from verified care homes.',
-    needs: [
-      {
-        post_id: 'sample-post-1',
-        home_name: 'Asha Care Home',
-        home_type: 'orphanage',
-        item: 'Rice and lentils',
-        quantity: 10,
-        unit: 'kg',
-        urgency: 'urgent',
-        distance_km: 2.4,
-      },
-      {
-        post_id: 'sample-post-2',
-        home_name: 'Shanti Senior Home',
-        home_type: 'old_age_home',
-        item: 'Hygiene wipes',
-        quantity: 6,
-        unit: 'packets',
-        urgency: 'medium',
-        distance_km: 4.1,
-      },
-    ],
-    suggestions: ['Show urgent needs only', 'How do drop-offs work?'],
+// The donor's location, asked once per visit (5 s timeout). If it's refused or
+// unavailable, the server searches around central Bengaluru, like Browse does.
+let cachedPoint: Promise<{ lat: number; lng: number } | null> | null = null
+function donorPoint(): Promise<{ lat: number; lng: number } | null> {
+  if (!cachedPoint) {
+    cachedPoint = new Promise((resolve) => {
+      if (!('geolocation' in navigator)) return resolve(null)
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve(null),
+        { timeout: 5000, maximumAge: 10 * 60 * 1000 },
+      )
+    })
   }
+  return cachedPoint
+}
+
+// Calls the "chat" Edge Function (supabase/functions/chat). It returns ChatReply.
+export async function sendChat(messages: ChatMessage[]): Promise<ChatReply> {
+  const location = await donorPoint()
+  const { data, error } = await supabase.functions.invoke('chat', { body: { messages, location } })
+  if (error) throw error
+  const reply = data as ChatReply | null
+  if (!reply || typeof reply.reply !== 'string') throw new Error('Unexpected reply from the assistant')
+  return reply
 }
