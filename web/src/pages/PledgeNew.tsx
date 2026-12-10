@@ -2,7 +2,7 @@
 // A donor promises some of a need. Stitch style (same tokens as browse_needs).
 //
 // Browse should link here as:
-//   /pledge/new?post=<post_id>&left=<remaining_quantity>&home=<institution_name>
+//   /pledge/new?post=<post_id>&left=<remaining_quantity>&home=<institution_name>&km=<distance>
 // "left" and "home" are only for display: donors can't read the home's row or
 // other people's pledges. create_pledge() checks the real remaining amount and
 // refuses anything too large with a readable message.
@@ -28,6 +28,9 @@ export default function PledgeNew() {
   const postId = params.get('post')
   const homeName = params.get('home')
   const leftParam = Number(params.get('left'))
+  // Distance from Browse. The exact location is shown only after pledging (Pledge status).
+  const kmParam = Number(params.get('km'))
+  const km = params.get('km') !== null && Number.isFinite(kmParam) && kmParam >= 0 ? kmParam : null
 
   const [post, setPost] = useState<NeedPost | null>(null)
   const [loading, setLoading] = useState(true)
@@ -140,6 +143,7 @@ export default function PledgeNew() {
                     <span className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
                       <span className="material-symbols-outlined text-[16px] text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                       Verified home
+                      {km !== null && <span>· about {km} km from you</span>}
                     </span>
                   </div>
                 </div>
