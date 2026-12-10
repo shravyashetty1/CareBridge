@@ -7,6 +7,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import VerifyEmail from '../components/VerifyEmail'
 
 type Mode = 'signin' | 'signup'
 
@@ -46,6 +47,8 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [signedInAs, setSignedInAs] = useState<string | null>(null)
+  // Waiting for the 6-digit code. resendFirst: came from sign-in, so no code was sent yet.
+  const [verify, setVerify] = useState<{ email: string; resendFirst: boolean } | null>(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -88,7 +91,14 @@ export default function Login() {
     try {
       if (mode === 'signin') {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-        if (error) throw error
+        if (error) {
+          // Signed up earlier but never entered the code: send one now.
+          if (error.message.toLowerCase().includes('email not confirmed')) {
+            setVerify({ email: email.trim(), resendFirst: true })
+            return
+          }
+          throw error
+        }
         await goHome()
       } else {
         const { data, error } = await supabase.auth.signUp({
@@ -98,8 +108,8 @@ export default function Login() {
         })
         if (error) throw error
         if (!data.session) {
-          setInfo('Account created. Check your email for a confirmation link, then sign in.')
-          setMode('signin')
+          // Email confirmation is on: ask for the emailed code.
+          setVerify({ email: email.trim(), resendFirst: false })
           return
         }
         await goHome()
@@ -276,6 +286,18 @@ export default function Login() {
           </div>
         </div>
       </main>
+
+      {verify && (
+        <VerifyEmail
+          email={verify.email}
+          sendOnOpen={verify.resendFirst}
+          onVerified={async () => {
+            setVerify(null)
+            await goHome()
+          }}
+          onCancel={() => setVerify(null)}
+        />
+      )}
     </div>
   )
 }

@@ -10,13 +10,15 @@
 // If something fails half-way, pressing Submit again carries on from the
 // step that failed (it never creates a second account or second home).
 //
-// Needs "Confirm email" turned OFF in Supabase Auth for the prototype,
-// otherwise signUp returns no session and step 2 cannot run.
+// With "Confirm email" ON in Supabase Auth, signUp returns no session:
+// the page shows the 6-digit code step (VerifyEmail), and once the code is
+// verified it carries on with step 2 automatically.
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import LocationPreview from '../components/LocationPreview'
+import VerifyEmail from '../components/VerifyEmail'
 
 type HomeType = 'orphanage' | 'old_age_home'
 
@@ -74,6 +76,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false)
   const [step, setStep] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [verifyEmail, setVerifyEmail] = useState<string | null>(null) // waiting for the emailed code
 
   // Already signed in? Already have a home?
   useEffect(() => {
@@ -203,11 +206,40 @@ export default function Register() {
           throw error
         }
         if (!data.session) {
-          throw new Error('Your account was created but needs email confirmation. Confirm your email, sign in, and this page will let you finish.')
+          // Email confirmation is on: ask for the code, then carry on.
+          setVerifyEmail(email.trim())
+          return
         }
         setSignedInEmail(data.session.user.email ?? email.trim())
       }
+      await finishRegistration()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+      setStep('')
+    }
+  }
 
+  // Called after the code is verified: the user is now signed in.
+  async function afterVerified(userEmail: string) {
+    setVerifyEmail(null)
+    setSignedInEmail(userEmail)
+    setError(null)
+    setBusy(true)
+    try {
+      await finishRegistration()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+      setStep('')
+    }
+  }
+
+  // Steps 2-5. Needs a signed-in user.
+  async function finishRegistration() {
+    {
       // 2. Home
       let id = homeId
       if (!id) {
@@ -245,11 +277,6 @@ export default function Register() {
       }
 
       navigate('/waiting', { replace: true })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setBusy(false)
-      setStep('')
     }
   }
 
@@ -549,6 +576,14 @@ export default function Register() {
           </form>
         </div>
       </main>
+
+      {verifyEmail && (
+        <VerifyEmail
+          email={verifyEmail}
+          onVerified={(session) => afterVerified(session.user.email ?? verifyEmail)}
+          onCancel={() => setVerifyEmail(null)}
+        />
+      )}
     </div>
   )
 }
