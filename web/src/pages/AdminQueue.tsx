@@ -16,6 +16,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import LocationPreview from '../components/LocationPreview'
 
 type Institution = {
   id: string
@@ -27,6 +28,29 @@ type Institution = {
   status: string
   created_at: string
   expires_at: string | null
+  location: unknown // PostGIS geography; the API sends it as EWKB hex
+}
+
+// Reads the map pin out of a PostGIS point as the API returns it: EWKB hex
+// ("0101000020E6100000" + x + y), or GeoJSON just in case. null if unreadable.
+function pinOf(value: unknown): { lat: number; lng: number } | null {
+  if (value && typeof value === 'object' && 'coordinates' in value) {
+    const c = (value as { coordinates: unknown }).coordinates
+    if (Array.isArray(c) && typeof c[0] === 'number' && typeof c[1] === 'number') return { lng: c[0], lat: c[1] }
+    return null
+  }
+  if (typeof value !== 'string' || !/^[0-9a-fA-F]+$/.test(value) || value.length < 42) return null
+  const bytes = new Uint8Array(value.match(/../g)!.map((h) => parseInt(h, 16)))
+  const view = new DataView(bytes.buffer)
+  const le = bytes[0] === 1
+  const type = view.getUint32(1, le)
+  let offset = 5
+  if (type & 0x20000000) offset += 4 // SRID is present
+  if ((type & 0xff) !== 1 || bytes.length < offset + 16) return null // not a point
+  const lng = view.getFloat64(offset, le)
+  const lat = view.getFloat64(offset + 8, le)
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null
+  return { lat, lng }
 }
 
 type Doc = {
@@ -143,7 +167,7 @@ export default function AdminQueue() {
   async function loadList() {
     let query = supabase
       .from('institutions')
-      .select('id, name, type, address, contact_person, contact_phone, status, created_at, expires_at')
+      .select('id, name, type, address, contact_person, contact_phone, status, created_at, expires_at, location')
       .order('created_at', { ascending: true })
     if (tab === 'pending') query = query.eq('status', 'pending')
     const { data, error } = await query
@@ -395,6 +419,17 @@ export default function AdminQueue() {
                           <span className="font-body-md text-body-md text-on-surface">{selected.address}</span>
                         </div>
                       </div>
+                      {(() => {
+                        const pin = pinOf(selected.location)
+                        return pin ? (
+                          <div className="md:col-span-2 flex flex-col gap-2">
+                            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+                              Map pin (check it matches the address)
+                            </span>
+                            <LocationPreview lat={pin.lat} lng={pin.lng} accuracy={null} />
+                          </div>
+                        ) : null
+                      })()}
                       <div className="flex items-start gap-3">
                         <span className="material-symbols-outlined text-primary mt-0.5">person</span>
                         <div className="flex flex-col">
