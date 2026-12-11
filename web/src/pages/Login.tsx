@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import VerifyEmail from '../components/VerifyEmail'
+import ResetPassword from '../components/ResetPassword'
 
 type Mode = 'signin' | 'signup'
 
@@ -48,6 +49,7 @@ export default function Login() {
   const [info, setInfo] = useState<string | null>(null)
   const [signedInAs, setSignedInAs] = useState<string | null>(null)
   // Waiting for the 6-digit code. resendFirst: came from sign-in, so no code was sent yet.
+  const [resetOpen, setResetOpen] = useState(false)
   const [verify, setVerify] = useState<{ email: string; resendFirst: boolean } | null>(null)
 
   useEffect(() => {
@@ -240,6 +242,12 @@ export default function Login() {
                     placeholder={mode === 'signup' ? 'At least 6 characters' : 'Your password'}
                     autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                     value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required />
+                  {mode === 'signin' && (
+                    <button type="button" onClick={() => { setError(null); setResetOpen(true) }}
+                      className="self-end font-label-md text-label-md text-primary py-1">
+                      Forgot password?
+                    </button>
+                  )}
                 </div>
 
                 {error && (
@@ -293,6 +301,17 @@ export default function Login() {
           </div>
         </div>
       </main>
+
+      {resetOpen && (
+        <ResetPassword
+          initialEmail={email.trim()}
+          onDone={async () => {
+            setResetOpen(false)
+            await goHome()
+          }}
+          onCancel={() => setResetOpen(false)}
+        />
+      )}
 
       {verify && (
         <VerifyEmail
