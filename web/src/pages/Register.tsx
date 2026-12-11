@@ -205,6 +205,11 @@ export default function Register() {
           }
           throw error
         }
+        // Already registered: Supabase returns a user with no identities and
+        // sends no code (it gives no error, so emails can't be probed).
+        if (data.user && data.user.identities?.length === 0) {
+          throw new Error('An account with this email already exists. Sign in first, then come back to this page.')
+        }
         if (!data.session) {
           // Email confirmation is on: ask for the code, then carry on.
           setVerifyEmail(email.trim())

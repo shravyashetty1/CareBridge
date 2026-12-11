@@ -107,6 +107,13 @@ export default function Login() {
           options: { data: { display_name: name.trim() } },
         })
         if (error) throw error
+        // With "Confirm email" on, Supabase gives no error for an email that is
+        // already registered (so nobody can test which emails exist). It returns
+        // a user with no identities instead, and sends no code.
+        if (data.user && data.user.identities?.length === 0) {
+          setMode('signin')
+          throw new Error('This email is already registered. Sign in with your password instead.')
+        }
         if (!data.session) {
           // Email confirmation is on: ask for the emailed code.
           setVerify({ email: email.trim(), resendFirst: false })
